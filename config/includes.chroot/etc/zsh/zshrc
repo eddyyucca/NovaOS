@@ -1,0 +1,19 @@
+# Nova - konfigurasi zsh global. Pengguna dapat menimpa di ~/.zshrc
+[ -r /etc/nova/shell-common.sh ] && . /etc/nova/shell-common.sh
+setopt PROMPT_SUBST HIST_IGNORE_DUPS SHARE_HISTORY AUTO_CD INTERACTIVE_COMMENTS
+HISTFILE=~/.zsh_history HISTSIZE=5000 SAVEHIST=5000
+autoload -Uz compinit && compinit -i -C
+zstyle ':completion:*' menu select
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+bindkey -e
+if [[ -z "${NO_COLOR:-}" ]]; then
+  PROMPT='%B%F{45}%n%f%b@%F{213}%m%f %F{220}%~%f%F{244}$(__nova_git)%f
+%(?.%F{82}.%F{203})❯%f '
+  RPROMPT='%F{244}%*%f'
+fi
+for f in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
+         /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh; do
+  [ -r "$f" ] && . "$f"
+done
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
+[ -r /usr/share/doc/fzf/examples/key-bindings.zsh ] && . /usr/share/doc/fzf/examples/key-bindings.zsh

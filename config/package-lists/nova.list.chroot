@@ -1,77 +1,72 @@
-# Dasar sistem
-ubuntu-standard
+# Nova - daftar paket. Prinsip: ringan, tanpa GUI, tanpa "Recommends".
+# Dasar sistem (minimal, bukan ubuntu-standard)
+ubuntu-minimal
 openssh-server
 sudo
 curl
 wget
 ca-certificates
 gnupg
-software-properties-common
 bash-completion
 man-db
+less
+chrony
+zram-tools
+earlyoom
+ufw
+fail2ban
 
 # Shell & terminal
 zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
 tmux
 fzf
 ripgrep
 fd-find
 bat
 jq
-yq
 htop
-btop
 ncdu
 tree
 neovim
 
-# Build & bahasa
+# Programmer
 git
-git-lfs
 build-essential
 make
-cmake
 python3
 python3-pip
 python3-venv
 golang-go
 nodejs
-npm
 
 # Container & DevOps
 docker.io
 docker-compose-v2
-podman
-ansible
-net-tools
-dnsutils
-iputils-ping
-traceroute
-nmap
-tcpdump
-mtr-tiny
 rsync
 unzip
 zip
 
-# Keamanan dasar
-ufw
-fail2ban
-
 # Monitoring & diagnostik jaringan
 iproute2
+iputils-ping
+net-tools
+dnsutils
+traceroute
+mtr-tiny
+nmap
+tcpdump
+tshark
 ethtool
 iftop
 nload
 nethogs
-bmon
 iptraf-ng
 vnstat
 iperf3
-tshark
 arp-scan
 whois
 netcat-openbsd
 lsof
 sysstat
-speedtest-cli

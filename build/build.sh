@@ -26,6 +26,9 @@ lb config \
   --iso-volume "Nova-$VERSION" \
   --linux-flavours generic \
   --apt-indices false \
+  --apt-recommends false \
+  --chroot-squashfs-compression-type xz \
+  --bootappend-live "boot=casper quiet splash" \
   --memtest none
 
 # Salin konfigurasi Nova (daftar paket, hooks, file branding)

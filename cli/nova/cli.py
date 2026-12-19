@@ -8,7 +8,7 @@ import socket
 import subprocess
 import sys
 
-from . import __version__, SITE, VENDOR
+from . import __version__, SITE, VENDOR, ui
 
 # (nama, perintah versi) - toolchain yang diharapkan ada di Nova
 TOOLS = [
@@ -57,6 +57,15 @@ def cmd_version(args):
     return 0
 
 
+def cmd_banner(args):
+    text = ui.banner(__version__, VENDOR, SITE)
+    if args.static:
+        print(text)
+    else:
+        ui.animate(text)
+    return 0
+
+
 def cmd_info(args):
     total, used, free = shutil.disk_usage("/")
     info = {
@@ -71,7 +80,7 @@ def cmd_info(args):
         print(json.dumps(info, indent=2))
     else:
         for k, v in info.items():
-            print(f"{k:14} {v}")
+            print(f"{ui.paint(f'{k:14}', 'cyan')} {ui.paint(v, 'bold')}")
     return 0
 
 
@@ -81,11 +90,12 @@ def cmd_doctor(args):
         print(json.dumps(status, indent=2))
     else:
         for s in status:
-            mark = "OK  " if s["installed"] else "MISS"
-            print(f"[{mark}] {s['tool']:10} {s['version']}")
+            name = ui.paint(f"{s['tool']:10}", "bold")
+            ver = ui.paint(s["version"], "gray")
+            print(f"[{ui.badge(s['installed'])}] {name} {ver}")
     missing = [s["tool"] for s in status if not s["installed"]]
     if missing and not args.json:
-        print(f"\nBelum terpasang: {', '.join(missing)}")
+        print(ui.paint(f"\nBelum terpasang: {', '.join(missing)}", "yellow"))
         print("Pasang dengan: nova install <tool>  (segera hadir)")
     return 1 if missing and args.strict else 0
 
@@ -124,9 +134,12 @@ def cmd_net_ports(args):
     if args.json:
         print(json.dumps(rows, indent=2))
     else:
-        print(f"{'PROTO':6}{'STATE':10}{'ADDRESS':28}PORT")
+        print(ui.paint(f"{'PROTO':6}{'STATE':10}{'ADDRESS':28}PORT", "bold", "cyan"))
         for r in rows:
-            print(f"{r['proto']:6}{r['state']:10}{r['address']:28}{r['port']}")
+            color = "yellow" if r["address"] in ("0.0.0.0", "*", "[::]") else "green"
+            proto = ui.paint(f"{r['proto']:6}", "blue")
+            addr = ui.paint(f"{r['address']:28}", color)
+            print(f"{proto}{r['state']:10}{addr}{ui.paint(r['port'], 'bold')}")
     return 0
 
 
@@ -151,14 +164,15 @@ def cmd_net_check(args):
     results = []
     for t in targets:
         host, _, port = t.partition(":")
-        results.append(check_target(host, int(port or 443)))
+        with ui.Spinner(f"mengecek {t} ..."):
+            results.append(check_target(host, int(port or 443)))
     if args.json:
         print(json.dumps(results, indent=2))
     else:
         for r in results:
-            status = "OK  " if r["tcp"] else "FAIL"
-            ms = f"{r['ms']} ms" if r["ms"] is not None else r["error"]
-            print(f"[{status}] {r['host']}:{r['port']:<5} {ms}")
+            status = ui.paint(" OK ", "bold", "green") if r["tcp"] else ui.paint("FAIL", "bold", "red")
+            ms = ui.paint(f"{r['ms']} ms", "green") if r["ms"] is not None else ui.paint(r["error"], "red")
+            print(f"[{status}] {ui.paint(r['host'], 'bold')}:{r['port']:<5} {ms}")
     return 0 if all(r["tcp"] for r in results) else 1
 
 
@@ -178,6 +192,10 @@ def build_parser():
     sub = p.add_subparsers(dest="command", metavar="<perintah>")
 
     sub.add_parser("version", help="tampilkan versi Nova").set_defaults(func=cmd_version)
+
+    b = sub.add_parser("banner", help="tampilkan logo Nova (animasi)")
+    b.add_argument("--static", action="store_true", help="tanpa animasi")
+    b.set_defaults(func=cmd_banner)
 
     i = sub.add_parser("info", help="ringkasan sistem")
     i.add_argument("--json", action="store_true")
@@ -211,6 +229,8 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):
+        print(ui.banner(__version__, VENDOR, SITE))
+        print()
         parser.print_help()
         return 0
     return args.func(args)

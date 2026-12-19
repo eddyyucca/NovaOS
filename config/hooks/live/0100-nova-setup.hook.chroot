@@ -1,18 +1,28 @@
 #!/bin/sh
 set -e
 
-# Branding: matikan MOTD bawaan Ubuntu yang berisik, aktifkan MOTD Nova
+# --- Branding ---
 chmod +x /etc/update-motd.d/00-nova
 chmod -x /etc/update-motd.d/10-help-text /etc/update-motd.d/50-motd-news 2>/dev/null || true
 echo nova > /etc/hostname
 
-# Pasang CLI `nova`
+# --- CLI nova ---
 ln -sf /opt/nova/bin/nova /usr/local/bin/nova
 chmod +x /opt/nova/bin/nova
 
-# Pengguna default (GANTI password saat login pertama)
+# --- Ringan: buang yang tidak perlu di server ---
+apt-get -y purge snapd lxd-installer ubuntu-advantage-tools 2>/dev/null || true
+apt-get -y autoremove --purge
+systemctl disable --now motd-news.timer 2>/dev/null || true
+
+# --- Pengguna default (password dipaksa ganti saat login pertama) ---
 useradd -m -s /bin/zsh -G sudo,docker nova || true
 echo "nova:nova" | chpasswd
 chage -d 0 nova
 
-systemctl enable ssh docker || true
+systemctl enable ssh docker chrony zramswap earlyoom ufw || true
+
+# --- Bersihkan agar ISO kecil ---
+apt-get clean
+# /usr/share/doc dibiarkan: berisi file copyright wajib + contoh fzf
+rm -rf /var/lib/apt/lists/* /var/cache/debconf/*-old /tmp/*

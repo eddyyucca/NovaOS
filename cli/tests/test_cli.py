@@ -38,6 +38,20 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("FAIL", out)
 
+    def test_no_color_when_not_tty(self):
+        _, out = self.run_cli("banner", "--static")
+        self.assertNotIn("\033[", out)
+        self.assertIn("Fluxa Tritama Indonesia", out)
+
+    def test_force_color(self):
+        import os
+        os.environ["FORCE_COLOR"] = "1"
+        try:
+            _, out = self.run_cli("banner", "--static")
+        finally:
+            del os.environ["FORCE_COLOR"]
+        self.assertIn("\033[1;38;2;", out)
+
 
 if __name__ == "__main__":
     unittest.main()
