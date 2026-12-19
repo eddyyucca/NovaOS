@@ -15,7 +15,7 @@ lb config \
   --distribution noble \
   --architectures amd64 \
   --binary-images iso-hybrid \
-  --bootloaders "grub-efi,syslinux" \
+  --bootloader syslinux \
   --archive-areas "main restricted universe multiverse" \
   --parent-mirror-bootstrap http://archive.ubuntu.com/ubuntu/ \
   --parent-mirror-binary http://archive.ubuntu.com/ubuntu/ \
@@ -27,7 +27,6 @@ lb config \
   --linux-flavours generic \
   --apt-indices false \
   --apt-recommends false \
-  --chroot-squashfs-compression-type xz \
   --bootappend-live "boot=casper quiet splash" \
   --memtest none
 

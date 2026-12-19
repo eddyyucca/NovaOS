@@ -96,7 +96,6 @@ Prinsip: **pasang hanya yang dipakai, buang yang tidak.**
 - `APT::Install-Recommends "false"` agar apt tidak menarik paket tambahan.
 - `snapd`, `lxd-installer`, dan `ubuntu-advantage-tools` dihapus.
 - `motd-news` dimatikan (tidak ada panggilan jaringan saat login).
-- Kompresi squashfs `xz` agar ISO lebih kecil.
 - **zram** (zstd) menggantikan swap di disk, **earlyoom** mencegah server membeku saat kehabisan memori.
 - Log systemd-journald dibatasi 200 MB.
 - Tidak ada GUI, tidak ada browser, tidak ada paket multimedia.
@@ -258,7 +257,7 @@ NovaOS/
 │   └── tests/               unit test
 ├── config/
 │   ├── package-lists/       daftar paket (nova.list.chroot)
-│   ├── hooks/live/          skrip setup di dalam image
+│   ├── hooks/               skrip setup di dalam image (*.chroot)
 │   └── includes.chroot/     file yang disalin ke / (os-release, zsh, tmux, sysctl, MOTD ...)
 ├── tools/gen_assets.py      pembuat animasi SVG
 ├── .github/workflows/       CI/CD
@@ -274,7 +273,7 @@ NovaOS/
 | Prompt, alias, warna | `config/includes.chroot/etc/nova/shell-common.sh`, `etc/zsh/zshrc`, `etc/profile.d/nova.sh` |
 | Tema tmux | `config/includes.chroot/etc/tmux.conf` |
 | Tuning kernel | `config/includes.chroot/etc/sysctl.d/99-nova.conf` |
-| Langkah setup image | `config/hooks/live/0100-nova-setup.hook.chroot` |
+| Langkah setup image | `config/hooks/0100-nova-setup.chroot` |
 | Versi rilis | `VERSION` |
 | Animasi README | `tools/gen_assets.py`, lalu `python3 tools/gen_assets.py` |
 

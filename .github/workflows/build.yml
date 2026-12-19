@@ -20,7 +20,7 @@ jobs:
       - name: Shellcheck
         run: |
           sudo apt-get update && sudo apt-get install -y shellcheck
-          shellcheck -S warning build/build.sh config/hooks/live/*.hook.chroot config/includes.chroot/etc/update-motd.d/00-nova
+          shellcheck -S warning build/build.sh config/hooks/*.chroot config/includes.chroot/etc/update-motd.d/00-nova
 
   iso:
     # ISO hanya dibangun untuk tag rilis (v*) atau dijalankan manual
