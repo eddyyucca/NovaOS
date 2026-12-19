@@ -15,7 +15,7 @@ lb config \
   --distribution noble \
   --architectures amd64 \
   --binary-images iso-hybrid \
-  --bootloader syslinux \
+  --bootloader grub2 \
   --archive-areas "main restricted universe multiverse" \
   --parent-mirror-bootstrap http://archive.ubuntu.com/ubuntu/ \
   --parent-mirror-binary http://archive.ubuntu.com/ubuntu/ \

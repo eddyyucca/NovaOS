@@ -16,6 +16,10 @@ earlyoom
 ufw
 fail2ban
 
+# Boot ISO (dibutuhkan live-build 3 untuk membuat grub2 eltorito)
+grub-common
+grub-pc-bin
+
 # Shell & terminal
 zsh
 zsh-autosuggestions

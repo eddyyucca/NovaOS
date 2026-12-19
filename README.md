@@ -293,7 +293,7 @@ jadi nama paket dan opsi `live-build` masih perlu diverifikasi pada build pertam
 - [x] Perintah `nova`: `doctor`, `info`, `net`, `update`, `banner`
 - [x] Tampilan berwarna: CLI, prompt, MOTD, tmux
 - [x] CI: tes, shellcheck, build, dan rilis otomatis
-- [ ] Build ISO pertama dan boot-test di VM
+- [ ] Build ISO pertama dan boot-test di VM (build sedang diperbaiki; saat ini hanya boot BIOS/legacy, UEFI menyusul)
 - [ ] Ukur ukuran ISO dan pemakaian RAM, lalu publikasikan
 - [ ] `nova install <tool>` (kubectl, terraform, dan lainnya dari sumber resmi)
 - [ ] Image cloud (cloud-init) dan WSL
