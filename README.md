@@ -7,6 +7,7 @@
   <img alt="Arch" src="https://img.shields.io/badge/arch-amd64-00d7ff?style=flat-square">
   <img alt="Mode" src="https://img.shields.io/badge/mode-CLI%20only-ff5fd7?style=flat-square">
   <img alt="Status" src="https://img.shields.io/badge/status-alpha-e3b341?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-3fb950?style=flat-square">
   <img alt="CI" src="https://github.com/eddyyucca/NovaOS/actions/workflows/build.yml/badge.svg">
 </p>
 
@@ -306,7 +307,8 @@ jadi nama paket dan opsi `live-build` masih perlu diverifikasi pada build pertam
 © 2026 **Fluxa Tritama Indonesia** ([fluxa.co.id](https://fluxa.co.id)). Nova, termasuk perintah `nova`,
 konfigurasi, tampilan, dan animasinya, adalah karya orisinal Fluxa.
 
-Lisensi proyek belum ditetapkan. Sampai ada berkas `LICENSE`, semua hak dilindungi.
+Kode, konfigurasi, dan dokumentasi Nova dirilis **gratis** di bawah [Lisensi MIT](LICENSE):
+bebas dipakai, diubah, dan didistribusikan (termasuk komersial) selama pemberitahuan hak cipta disertakan.
 
 Nova dibangun di atas Ubuntu 24.04 LTS. Paket-paket Ubuntu dan perangkat lunak pihak ketiga
 yang disertakan tetap berada di bawah lisensi masing-masing (lihat `/usr/share/doc/<paket>/copyright`
