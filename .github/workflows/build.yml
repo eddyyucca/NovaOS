@@ -1,0 +1,61 @@
+name: Build Nova ISO
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test CLI
+        run: make test
+      - name: Shellcheck
+        run: |
+          sudo apt-get update && sudo apt-get install -y shellcheck
+          shellcheck -S warning build/build.sh config/hooks/live/*.hook.chroot config/includes.chroot/etc/update-motd.d/00-nova
+
+  iso:
+    # ISO hanya dibangun untuk tag rilis (v*) atau dijalankan manual
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write   # untuk membuat GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kosongkan disk runner (build ISO butuh ~15 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Build ISO
+        run: make iso
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-iso
+          path: |
+            out/*.iso
+            out/*.sha256
+            out/build.log
+          retention-days: 14
+
+      - name: Buat GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*.iso
+            out/*.sha256
+          generate_release_notes: true
