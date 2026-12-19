@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+# Branding: matikan MOTD bawaan Ubuntu yang berisik, aktifkan MOTD Nova
+chmod +x /etc/update-motd.d/00-nova
+chmod -x /etc/update-motd.d/10-help-text /etc/update-motd.d/50-motd-news 2>/dev/null || true
+echo nova > /etc/hostname
+
+# Pasang CLI `nova`
+ln -sf /opt/nova/bin/nova /usr/local/bin/nova
+chmod +x /opt/nova/bin/nova
+
+# Pengguna default (GANTI password saat login pertama)
+useradd -m -s /bin/zsh -G sudo,docker nova || true
+echo "nova:nova" | chpasswd
+chage -d 0 nova
+
+systemctl enable ssh docker || true

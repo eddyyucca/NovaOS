@@ -1,0 +1,11 @@
+PRETTY_NAME="Nova @VERSION@"
+NAME="Nova"
+VERSION_ID="@VERSION@"
+VERSION="@VERSION@ (Fluxa)"
+ID=nova
+ID_LIKE="ubuntu debian"
+HOME_URL="https://fluxa.co.id"
+SUPPORT_URL="https://fluxa.co.id"
+BUG_REPORT_URL="https://fluxa.co.id"
+VERSION_CODENAME=noble
+UBUNTU_CODENAME=noble

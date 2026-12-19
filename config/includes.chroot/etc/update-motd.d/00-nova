@@ -1,0 +1,14 @@
+#!/bin/sh
+. /etc/os-release
+cat <<EOF
+
+  _   _  _____     __  _
+ | \ | |/ _ \ \   / / / \\
+ |  \| | | | \ \ / / / _ \\
+ | |\  | |_| |\ V / / ___ \\
+ |_| \_|\___/  \_/ /_/   \_\\
+
+  $PRETTY_NAME  |  by Fluxa Tritama Indonesia  |  https://fluxa.co.id
+  Ketik 'nova doctor' untuk cek sistem, 'nova --help' untuk bantuan.
+
+EOF

@@ -1,0 +1,77 @@
+# Dasar sistem
+ubuntu-standard
+openssh-server
+sudo
+curl
+wget
+ca-certificates
+gnupg
+software-properties-common
+bash-completion
+man-db
+
+# Shell & terminal
+zsh
+tmux
+fzf
+ripgrep
+fd-find
+bat
+jq
+yq
+htop
+btop
+ncdu
+tree
+neovim
+
+# Build & bahasa
+git
+git-lfs
+build-essential
+make
+cmake
+python3
+python3-pip
+python3-venv
+golang-go
+nodejs
+npm
+
+# Container & DevOps
+docker.io
+docker-compose-v2
+podman
+ansible
+net-tools
+dnsutils
+iputils-ping
+traceroute
+nmap
+tcpdump
+mtr-tiny
+rsync
+unzip
+zip
+
+# Keamanan dasar
+ufw
+fail2ban
+
+# Monitoring & diagnostik jaringan
+iproute2
+ethtool
+iftop
+nload
+nethogs
+bmon
+iptraf-ng
+vnstat
+iperf3
+tshark
+arp-scan
+whois
+netcat-openbsd
+lsof
+sysstat
+speedtest-cli
