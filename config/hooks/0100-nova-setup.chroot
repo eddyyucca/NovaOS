@@ -22,6 +22,14 @@ chage -d 0 nova
 
 systemctl enable ssh docker chrony zramswap earlyoom ufw || true
 
+# --- Pastikan initramfs benar-benar terbentuk ---
+# Di chroot live-build, trigger update-initramfs sering hanya "ditunda" sehingga
+# /boot/initrd.img menjadi symlink putus dan build gagal di langkah akhir.
+dpkg --configure -a || true
+update-initramfs -u -k all
+ls /boot/initrd.img-* >/dev/null   # gagal dengan jelas bila tetap tidak ada
+ls -la /boot
+
 # --- Bersihkan agar ISO kecil ---
 apt-get clean
 # /usr/share/doc dibiarkan: berisi file copyright wajib + contoh fzf
