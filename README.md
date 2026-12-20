@@ -156,12 +156,12 @@ toolchain yang siap pakai, dan alat diagnostik jaringan di tempat yang tepat saa
 
 ## Tampilan berwarna
 
-Palet Nova memakai cyan (`#00d7ff`) dan magenta (`#ff5fd7`) sebagai warna merek,
+Palet Nova mengikuti brand Fluxa: cyan (`#06C4F9`) dan ungu (`#8F7BFF`) di atas biru gelap (`#03040B`),
 hijau untuk sukses, kuning untuk peringatan, dan merah untuk gagal.
 
 | Komponen | Warna |
 |---|---|
-| Logo dan `nova banner` | Gradasi truecolor cyan ke magenta (animasi reveal per baris) |
+| Logo dan `nova banner` | Gradasi truecolor cyan ke ungu (brand Fluxa) (animasi reveal per baris) |
 | Prompt | `user` cyan, `host` magenta, path kuning, cabang git abu-abu, panah **hijau** bila perintah terakhir sukses dan **merah** bila gagal |
 | `nova doctor`, `nova net` | `OK` hijau, `MISS` / `FAIL` merah, spinner saat menunggu |
 | `nova net ports` | Port yang terbuka ke semua interface (`0.0.0.0`, `[::]`) **kuning**, yang hanya lokal **hijau** |
@@ -406,6 +406,10 @@ installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada me
 - [ ] Penulisan ulang CLI ke Go (satu binary statis)
 
 ## Hak cipta
+
+<p align="center">
+  <a href="https://fluxa.co.id"><img src="assets/fluxa-badge.svg" alt="Dibuat oleh Fluxa Tritama Indonesia" width="360"></a>
+</p>
 
 © 2026 **Fluxa Tritama Indonesia** ([fluxa.co.id](https://fluxa.co.id)). Nova, termasuk perintah `nova`,
 konfigurasi, tampilan, dan animasinya, adalah karya orisinal Fluxa.

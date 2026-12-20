@@ -10,8 +10,9 @@ import time
 
 STYLES = {
     "bold": "1", "dim": "2",
-    "red": "38;5;203", "green": "38;5;82", "yellow": "38;5;220",
-    "blue": "38;5;75", "magenta": "38;5;213", "cyan": "38;5;45",
+    # Palet brand Fluxa: cyan #06C4F9, ungu #8F7BFF ("magenta" = ungu brand)
+    "red": "38;5;203", "green": "38;2;61;220;151", "yellow": "38;2;255;181;71",
+    "blue": "38;5;75", "magenta": "38;2;143;123;255", "cyan": "38;2;6;196;249",
     "gray": "38;5;244", "orange": "38;5;209",
 }
 
@@ -22,7 +23,7 @@ LOGO = [
     r"| |\  | |_| |\ V / / ___ \  ",
     r"|_| \_|\___/  \_/ /_/   \_\ ",
 ]
-GRADIENT = ((0, 215, 255), (255, 95, 215))  # cyan -> magenta
+GRADIENT = ((6, 196, 249), (143, 123, 255))  # cyan -> ungu (brand Fluxa)
 
 
 def enabled(stream=None):

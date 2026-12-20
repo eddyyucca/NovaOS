@@ -7,7 +7,7 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 bindkey -e
 if [[ -z "${NO_COLOR:-}" ]]; then
-  PROMPT='%B%F{45}%n%f%b@%F{213}%m%f %F{220}%~%f%F{244}$(__nova_git)%f
+  PROMPT='%B%F{45}%n%f%b@%F{105}%m%f %F{220}%~%f%F{244}$(__nova_git)%f
 %(?.%F{82}.%F{203})❯%f '
   RPROMPT='%F{244}%*%f'
 fi

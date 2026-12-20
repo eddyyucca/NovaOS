@@ -11,8 +11,15 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "assets"
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"
 CW = 8.45  # lebar karakter monospace 14px (perkiraan)
 
-C = dict(fg="#c9d1d9", gray="#6e7681", green="#3fb950", red="#ff7b72", yellow="#e3b341",
-         blue="#58a6ff", cyan="#00d7ff", magenta="#ff5fd7", bg="#0d1117", bar="#161b22")
+# Palet brand Fluxa (dari situs os.fluxa.co.id): cyan #06C4F9, ungu #8F7BFF, latar #03040B
+C = dict(fg="#EAF0FF", gray="#8A93AB", green="#3DDC97", red="#ff7b72", yellow="#FFB547",
+         blue="#58a6ff", cyan="#06C4F9", magenta="#8F7BFF", bg="#03040B", bar="#0D1222")
+LOGO_PNG = OUT / "fluxa-logo-white.png"
+
+
+def logo_b64():
+    import base64
+    return base64.b64encode(LOGO_PNG.read_bytes()).decode()
 
 
 def esc(t):
@@ -43,7 +50,7 @@ def banner():
         f'begin="{b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" '
         f'dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>'
         for col, d, b in ((C["cyan"], 3.2, 0), (C["magenta"], 3.2, 1.0), (C["green"], 3.2, 2.1)))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Nova - Linux CLI by Fluxa Tritama Indonesia">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Nova - Linux CLI by Fluxa Tritama Indonesia">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox" spreadMethod="reflect">
       <stop offset="0" stop-color="{C["cyan"]}"/><stop offset="0.5" stop-color="{C["magenta"]}"/><stop offset="1" stop-color="{C["cyan"]}"/>
@@ -54,11 +61,10 @@ def banner():
   <rect width="{w}" height="{h}" rx="14" fill="{C["bg"]}"/>
   <rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="13" fill="none" stroke="#30363d"/>
   {"".join(rows)}
-  <text x="560" y="58" font-family="{FONT}" font-size="14" fill="{C["gray"]}">by</text>
-  <text x="585" y="58" font-family="{FONT}" font-size="14" font-weight="bold" fill="{C["magenta"]}">Fluxa Tritama Indonesia</text>
-  <text x="560" y="80" font-family="{FONT}" font-size="14" fill="{C["blue"]}">fluxa.co.id</text>
-  <text x="560" y="102" font-family="{FONT}" font-size="14" fill="{C["cyan"]}">os.fluxa.co.id</text>
-  <text x="560" y="124" font-family="{FONT}" font-size="14" fill="{C["green"]}">Ubuntu 24.04 LTS base</text>
+  <image x="560" y="26" width="150" height="57" xlink:href="data:image/png;base64,{logo_b64()}"/>
+  <text x="560" y="108" font-family="{FONT}" font-size="14" fill="{C["blue"]}">fluxa.co.id</text>
+  <text x="560" y="130" font-family="{FONT}" font-size="14" fill="{C["cyan"]}">os.fluxa.co.id</text>
+  <text x="560" y="152" font-family="{FONT}" font-size="14" fill="{C["green"]}">Ubuntu 24.04 LTS base</text>
   <g clip-path="url(#tc)"><text x="62" y="168" font-family="{FONT}" font-size="16" fill="{C["fg"]}" xml:space="preserve">{esc(tag)}</text></g>
   <rect x="62" y="154" width="9" height="18" fill="{C["cyan"]}"><animate attributeName="x" calcMode="discrete" values="{cur}" dur="{dur}s" fill="freeze"/><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
   <line x1="60" y1="190" x2="840" y2="190" stroke="#30363d" stroke-dasharray="4 6"/>
@@ -137,6 +143,18 @@ def demo():
 '''
 
 
+def badge():
+    """Badge 'Dibuat oleh' berlatar gelap (logo Fluxa berwarna putih, tidak terlihat di latar terang)."""
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="96" viewBox="0 0 360 96" role="img" aria-label="Dibuat oleh Fluxa Tritama Indonesia">
+  <rect width="360" height="96" rx="14" fill="{C["bg"]}"/><rect x="1" y="1" width="358" height="94" rx="13" fill="none" stroke="#1b2238"/>
+  <text x="24" y="40" font-family="{FONT}" font-size="12" fill="{C["gray"]}">Dibuat oleh</text>
+  <text x="24" y="64" font-family="{FONT}" font-size="12" fill="{C["cyan"]}">fluxa.co.id</text>
+  <text x="24" y="80" font-family="{FONT}" font-size="12" fill="{C["magenta"]}">os.fluxa.co.id</text>
+  <image x="170" y="14" width="170" height="65" xlink:href="data:image/png;base64,{logo_b64()}"/>
+</svg>
+'''
+
+
 def installer():
     w, h = 760, 392
     cyc = 16.0
@@ -176,4 +194,5 @@ if __name__ == "__main__":
     (OUT / "banner.svg").write_text(banner(), encoding="utf-8")
     (OUT / "demo.svg").write_text(demo(), encoding="utf-8")
     (OUT / "installer.svg").write_text(installer(), encoding="utf-8")
+    (OUT / "fluxa-badge.svg").write_text(badge(), encoding="utf-8")
     print("assets/banner.svg, assets/demo.svg, assets/installer.svg dibuat")
