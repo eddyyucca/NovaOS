@@ -45,7 +45,7 @@
 | Rilis di GitHub | https://github.com/eddyyucca/NovaOS/releases |
 
 1. Unduh ISO dan verifikasi: `sha256sum -c fluxa-os-<versi>-amd64.iso.sha256`
-2. Pasang di VM (QEMU, VirtualBox, UTM, VMware). **Tulis ke USB belum didukung di v0.1**: ISO saat ini berformat ISO-9660 biasa, bukan hybrid. ISO hybrid untuk USB ada di [roadmap](docs/ROADMAP.md).
+2. Pasang di VM (QEMU, VirtualBox, UTM, VMware). ISO dibuat dengan `grub-mkrescue` (hybrid), sehingga **seharusnya** bisa ditulis ke USB dan boot di BIOS maupun UEFI. Ini belum diuji di perangkat nyata (lihat [Status](#status-dan-roadmap)).
 3. Boot dalam mode **BIOS/legacy** (UEFI belum didukung di v0.1).
 4. Sistem live langsung menyapa dan menawarkan instalasi. Jawab `Y`, atau jalankan kapan saja:
 
