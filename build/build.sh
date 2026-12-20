@@ -28,6 +28,8 @@ lb config \
   --apt-indices false \
   --apt-recommends false \
   --bootappend-live "boot=casper quiet username=fluxa hostname=fluxa-live" \
+  --zsync false \
+  --source false \
   --memtest none
 
 # Salin konfigurasi Nova (daftar paket, hooks, file branding)
