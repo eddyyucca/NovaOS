@@ -27,6 +27,8 @@
 
 ## Demo
 
+> Video brand 3D (Remotion + three.js, 41 detik, Inggris dan Indonesia): kode sumbernya ada di [`video/`](video/README.md).
+
 <p align="center">
   <img src="assets/demo.svg" alt="Demo terminal Fluxa OS" width="760">
 </p>
