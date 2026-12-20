@@ -20,7 +20,14 @@ systemctl disable --now motd-news.timer 2>/dev/null || true
 # Tidak ada akun bawaan di image. Sesi live memakai user "fluxa" yang dibuat casper saat boot
 # (lihat username=fluxa di build.sh); sistem terpasang memakai akun yang dibuat installer.
 
-systemctl enable ssh docker chrony zramswap earlyoom ufw || true
+systemctl enable ssh chrony zramswap earlyoom ufw || true
+
+# --- Ringan saat dipakai: Docker menyala HANYA saat dibutuhkan ---
+# docker.io menarik containerd; keduanya aktif sejak boot memakan puluhan MB RAM walau tidak dipakai.
+# Dengan socket activation, dockerd baru jalan saat perintah `docker` pertama dipakai.
+# (Installer mengubah ini sesuai profil: devops = selalu aktif, network = mati.)
+systemctl disable docker containerd 2>/dev/null || true
+systemctl enable docker.socket 2>/dev/null || true
 
 # --- Pastikan initramfs benar-benar terbentuk ---
 # Di chroot live-build, update-initramfs bisa "ditunda"/dilewati sehingga

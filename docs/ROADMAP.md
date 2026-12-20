@@ -23,7 +23,9 @@ Semua klaim di sini dipisahkan antara **fakta (sudah terbukti)** dan **rencana (
 1. **Fondasi build kita usang.** Ubuntu 24.04 membawa `live-build 3.0~a57` (fork era 2012). Hampir semua
    kegagalan (opsi tak dikenal, tema syslinux hilang, `isohybrid`, initramfs tertunda, tanpa UEFI) berasal dari
    sini. Setiap tambalan membuka masalah baru. **Ini risiko teknis nomor satu.**
-2. **ISO 1,4 GB bukan “ringan”.** Penyebab utama: docker, tshark, Go, Node, build-essential, dan kompresi gzip.
+2. **ISO besar (1,4 GB) adalah keputusan sadar, bukan masalah.** Toolkit lengkap tersedia offline. Yang harus ringan adalah
+   **jejak saat berjalan** (RAM idle, layanan aktif, waktu boot). Temuan nyata: `docker` + `containerd` aktif sejak boot
+   memakan RAM walau tidak dipakai; sudah diubah menjadi socket activation.
 3. **Penulis dan pengujinya sama.** Selama belum ada tes boot otomatis, setiap klaim tentang ISO dan installer
    hanyalah hipotesis.
 4. **Mayoritas DevOps tidak menginstal dari ISO.** Mereka memakai image cloud, template Proxmox, container,
@@ -61,12 +63,12 @@ Skala: dampak (1-5) dan upaya (S/M/L). Tidak semua fitur layak dikerjakan; yang 
 
 | # | Item | Dampak | Upaya | Catatan |
 |---|---|---|---|---|
-| A1 | **Ganti mesin build** dari live-build 3.0 ke pipeline modern (lihat 4.1) | 5 | M | Membuka UEFI, hybrid USB, ISO lebih kecil |
+| A1 | **Ganti mesin build** dari live-build 3.0 ke pipeline modern (lihat 4.1) | 5 | M | Membuka UEFI dan hybrid USB |
 | A2 | **Tes boot otomatis di CI** (QEMU + OVMF) | 5 | M | Mengubah “mungkin jalan” menjadi “terbukti jalan” |
 | A3 | **Tes E2E installer** di QEMU: boot ISO, `nova-install --config`, reboot, login, `nova doctor` | 5 | M | Satu-satunya cara aman menguji perintah yang menghapus disk |
 | A4 | Mode **tanpa pengawasan**: `nova-install --config install.yaml` | 5 | S | Juga memungkinkan A3 dan otomasi fleet |
 | A5 | **UEFI + BIOS**, GPT, partisi ESP | 5 | M | Wajib untuk perangkat modern |
-| A6 | **Anggaran ukuran**: ISO < 700 MB, RAM idle < 150 MB, gagal CI bila terlampaui | 4 | S | Membuat “ringan” menjadi angka |
+| A6 | **Anggaran runtime**: RAM idle < 150 MB, layanan < 25, waktu boot; gagal CI bila terlampaui (`nova perf`) | 4 | S | Membuat “ringan” menjadi angka. Ukuran ISO tidak dibatasi (praktisnya < 2 GB agar muat di GitHub Releases) |
 | A7 | **ISO hybrid** untuk USB | 4 | S | Datang dari A1 |
 
 ### B. Pembeda inti
@@ -142,12 +144,12 @@ Setiap tahap berakhir dengan sesuatu yang **dapat didemonstrasikan dan diuji oto
 - [ ] ISO pertama selesai dibangun dan **boot di QEMU** (BIOS)
 - [ ] Rilis alpha pertama di GitHub Releases + `os.fluxa.co.id` aktif
 - [ ] Tes boot otomatis di CI (A2)
-- [ ] Ukur dan publikasikan: ukuran ISO, RAM idle, waktu boot (A6)
+- [ ] Ukur dan publikasikan jejak runtime dengan `nova perf`: RAM idle, layanan berjalan, waktu boot (A6)
 
 **Kriteria selesai:** CI menyatakan “ISO boot dan menampilkan prompt login” di setiap push ke `main`.
 
 ### v0.2 — “Fondasi” (A1, A3–A5, A7, C1, C2, B7)
-- [ ] Pipeline build sendiri (UEFI + BIOS + hybrid), ISO < 700 MB
+- [ ] Pipeline build sendiri (UEFI + BIOS + hybrid)
 - [ ] Installer: UEFI/GPT, mode `--config`, tes E2E di QEMU
 - [ ] Image cloud qcow2 + image container + rootfs WSL
 - [ ] Rilis bertanda tangan + SBOM
@@ -179,8 +181,9 @@ dalam satu reboot, diuji otomatis.
 
 | Metrik | Target | Cara ukur |
 |---|---|---|
-| Ukuran ISO | < 700 MB | CI gagal bila lebih |
-| RAM idle (server kosong) | < 150 MB | QEMU + `free -m` di CI |
+| Ukuran ISO | Tidak dibatasi (praktis < 2 GB untuk GitHub Releases) | Hanya dicatat per rilis |
+| RAM idle (server kosong) | < 150 MB | `nova perf` di QEMU, CI gagal bila lebih |
+| Layanan berjalan saat idle | < 25 | `nova perf` di QEMU |
 | Waktu boot sampai login | < 15 detik (VM) | `systemd-analyze` di CI |
 | Skor `nova audit` instalasi baru | ≥ 90 | tes E2E |
 | Tes installer E2E | 100% lulus (BIOS dan UEFI) | CI |

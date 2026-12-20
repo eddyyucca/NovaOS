@@ -115,6 +115,39 @@ def cmd_audit(args):
     return 1 if args.min and pct < args.min else 0
 
 
+def cmd_perf(args):
+    from . import perf
+    d = perf.collect()
+    if args.json:
+        print(json.dumps(d, indent=2))
+        return 0
+    print(ui.paint("\n  FLUXA OS PERF", "bold", "cyan") + ui.paint("  - jejak sistem (hanya membaca)\n", "gray"))
+    m = d["memory"]
+    if m:
+        color = "green" if m["used_mb"] <= perf.TARGET_IDLE_RAM_MB else "yellow" if m["used_mb"] <= 2 * perf.TARGET_IDLE_RAM_MB else "red"
+        n = 30
+        filled = max(1, round(n * m["percent"] / 100)) if m["used_mb"] else 0
+        print(f"  RAM terpakai   {ui.paint(str(m['used_mb']) + ' MB', color, 'bold')} / {m['total_mb']} MB ({m['percent']}%)"
+              + ui.paint(f"   target idle < {perf.TARGET_IDLE_RAM_MB} MB", "gray"))
+        print("  " + ui.paint("█" * filled, color) + ui.paint("░" * (n - filled), "gray"))
+        if m["swap_total_mb"]:
+            print(f"  Swap (zram)    {m['swap_used_mb']} / {m['swap_total_mb']} MB")
+    sv = d["running_services"]
+    if sv is not None:
+        c = "green" if sv <= perf.TARGET_SERVICES else "yellow"
+        print(f"  Layanan jalan  {ui.paint(str(sv), c, 'bold')}" + ui.paint(f"   target < {perf.TARGET_SERVICES}", "gray"))
+    boot = d["boot_seconds"]
+    if boot is not None:
+        print(f"  Waktu boot     {ui.paint(f'{boot:.1f} s', 'bold')}")
+    print(f"  Disk terpakai  {d['disk_used_gb']} / {d['disk_total_gb']} GB")
+    if d["top_processes"]:
+        print(ui.paint("\n  Proses terberat (RAM)", "bold", "cyan"))
+        for mb, name in d["top_processes"]:
+            print(f"    {mb:8.1f} MB  {name}")
+    print()
+    return 0
+
+
 def cmd_net_watch(args):
     from . import netwatch
     return netwatch.watch(args.interval, args.once)
@@ -291,6 +324,10 @@ def build_parser():
     a.add_argument("--json", action="store_true")
     a.add_argument("--min", type=int, default=0, help="exit 1 bila skor di bawah nilai ini")
     a.set_defaults(func=cmd_audit)
+
+    pf = sub.add_parser("perf", help="ukur jejak sistem: RAM, layanan, boot")
+    pf.add_argument("--json", action="store_true")
+    pf.set_defaults(func=cmd_perf)
 
     w = sub.add_parser("welcome", help="layar sambutan Fluxa OS")
     w.add_argument("--live", action="store_true", help="tawarkan instalasi (sesi live)")

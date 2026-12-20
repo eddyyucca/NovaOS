@@ -2,7 +2,7 @@ import io, json, os, tempfile, unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from nova import audit, installer, netwatch, tui
+from nova import audit, installer, netwatch, perf, tui
 
 
 def mkroot(files):
@@ -90,6 +90,12 @@ class InstallerTest(unittest.TestCase):
         self.assertTrue(disks["/dev/sdb"]["live"])
         self.assertFalse(disks["/dev/sda"]["live"])
 
+    def test_docker_units_per_profile(self):
+        self.assertEqual(installer.docker_units("devops"), [["enable", "docker", "containerd"]])
+        self.assertIn(["enable", "docker.socket"], installer.docker_units("full"))
+        self.assertIn(["enable", "docker.socket"], installer.docker_units("dev"))
+        self.assertNotIn(["enable", "docker.socket"], installer.docker_units("network"))
+
     def test_validators(self):
         self.assertIsNone(installer.validate_hostname("nova-01"))
         self.assertIsNotNone(installer.validate_hostname("-bad"))
@@ -129,6 +135,7 @@ class InstallerTest(unittest.TestCase):
                        "grub-install --target=i386-pc", "/etc/hostname", "update-initramfs"):
             self.assertIn(needle, out)
         self.assertNotIn("rahasia-123", out)   # password tidak pernah dicetak
+        self.assertIn("systemctl enable docker containerd", out)   # profil devops = Docker selalu aktif
 
     def test_wrong_confirmation_cancels(self):
         answers = iter(["", "1", "novabox", "eddy", "1", "1", "y", "salah"])
@@ -139,6 +146,35 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn("mkfs.ext4", buf.getvalue())
         self.assertIn("Dibatalkan", buf.getvalue())
+
+
+class PerfTest(unittest.TestCase):
+    MEMINFO = "MemTotal: 2048000 kB\nMemFree: 900000 kB\nMemAvailable: 1740800 kB\nSwapTotal: 1024000 kB\nSwapFree: 1000000 kB\n"
+
+    def test_mem_summary_excludes_cache(self):
+        m = perf.mem_summary(perf.parse_meminfo(self.MEMINFO))
+        self.assertEqual(m["total_mb"], 2000)
+        self.assertEqual(m["used_mb"], 300)          # total - available
+        self.assertEqual(m["swap_used_mb"], 23)
+
+    def test_top_processes_aggregate_by_name(self):
+        ps = "  51200 dockerd\n  10240 /usr/bin/sshd\n  10240 sshd\n   2048 bash\n"
+        top = perf.parse_ps(ps, top=2)
+        self.assertEqual(top[0], (50.0, "dockerd"))
+        self.assertEqual(top[1], (20.0, "sshd"))     # dua sshd digabung
+
+    def test_boot_time(self):
+        self.assertAlmostEqual(perf.parse_boot_time("Startup finished in 1.2s (kernel) + 3.4s (userspace) = 4.6s"), 4.6)
+        self.assertAlmostEqual(perf.parse_boot_time("Startup finished in 5.0s (kernel) + 1min 2.5s (userspace) = 1min 7.5s"), 67.5)
+        self.assertIsNone(perf.parse_boot_time(""))
+
+    def test_cli_perf_json(self):
+        buf = io.StringIO()
+        from nova.cli import main
+        with redirect_stdout(buf):
+            code = main(["perf", "--json"])
+        self.assertEqual(code, 0)
+        self.assertIn("targets", json.loads(buf.getvalue()))
 
 
 if __name__ == "__main__":

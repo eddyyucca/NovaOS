@@ -85,7 +85,7 @@ Fluxa OS bukan Ubuntu yang ditambah paket. Fluxa OS adalah distro CLI dengan ala
 |---|---|---|
 | Fokus | Server DevOps, jaringan, programmer | Serba guna |
 | `snap` | Tidak ada | Terpasang |
-| Memori | zram (zstd) + earlyoom | Tidak diatur khusus |
+| Memori | zram (zstd) + earlyoom; Docker menyala hanya saat dipakai; `nova perf` mengukur jejaknya | Tidak diatur khusus |
 | Jaringan | BBR + tuning server, toolkit diagnostik lengkap | Bawaan kernel; tool tambahan dipasang manual |
 | Tools | git, docker, tmux, tshark, mtr, iperf3, dan lainnya sudah ada | Dipasang manual |
 | Audit keamanan | `nova audit`: skor 0-100 + saran | Tidak ada perintah setara |
@@ -122,7 +122,7 @@ TIME_WAIT, SYN_RECV). Membaca `/proc` langsung, tanpa dependensi dan hampir tanp
 - [Kenapa Fluxa OS](#kenapa-fluxa-os)
 - [Fitur utama](#fitur-utama)
 - [Tampilan berwarna](#tampilan-berwarna)
-- [Ringan: apa yang dibuang dan dipasang](#ringan-apa-yang-dibuang-dan-dipasang)
+- [Ringan: besar di disk, kecil saat berjalan](#ringan-besar-di-disk-kecil-saat-berjalan)
 - [Tools bawaan](#tools-bawaan)
 - [Perintah `nova`](#perintah-nova)
 - [Tuning sistem bawaan](#tuning-sistem-bawaan)
@@ -179,20 +179,33 @@ hijau untuk sukses, kuning untuk peringatan, dan merah untuk gagal.
 - `FORCE_COLOR=1` memaksa warna walau output bukan terminal.
 - Otomatis polos saat output dipipe atau dialihkan ke file, jadi aman untuk skrip dan CI.
 
-## Ringan: apa yang dibuang dan dipasang
+## Ringan: besar di disk, kecil saat berjalan
 
-Prinsip: **pasang hanya yang dipakai, buang yang tidak.**
+Fluxa OS sengaja membawa toolkit lengkap, jadi **ISO dan instalasinya besar**. Itu pilihan sadar: semua tool
+sudah ada tanpa perlu internet. Yang kami jaga ringan adalah **jejak saat dipakai**: RAM idle, jumlah layanan
+yang berjalan, dan waktu boot. Paket yang terpasang tetapi tidak berjalan tidak memakan RAM.
 
-- `ubuntu-minimal`, bukan `ubuntu-standard`.
-- `APT::Install-Recommends "false"` agar apt tidak menarik paket tambahan.
-- `snapd`, `lxd-installer`, dan `ubuntu-advantage-tools` dihapus.
-- `motd-news` dimatikan (tidak ada panggilan jaringan saat login).
+Prinsip: **tool tersedia, layanan hanya menyala bila dibutuhkan.**
+
+- **Docker menyala sesuai kebutuhan.** `docker.io` menarik `containerd`; bila dibiarkan aktif sejak boot keduanya
+  memakan RAM walau tidak dipakai. Fluxa OS memakai *socket activation*: `dockerd` baru berjalan saat perintah
+  `docker` pertama dipakai. Profil **DevOps** membuatnya selalu aktif (agar container auto-start), profil
+  **Jaringan** mematikannya sama sekali.
+- `ubuntu-minimal`, bukan `ubuntu-standard`, dan `APT::Install-Recommends "false"`.
+- `snapd`, `lxd-installer`, dan `ubuntu-advantage-tools` dihapus; `motd-news` dimatikan.
 - **zram** (zstd) menggantikan swap di disk, **earlyoom** mencegah server membeku saat kehabisan memori.
 - Log systemd-journald dibatasi 200 MB.
 - Tidak ada GUI, tidak ada browser, tidak ada paket multimedia.
 
-> Angka ukuran ISO dan pemakaian RAM akan dipublikasikan setelah build pertama diukur.
-> Belum ada angka resmi, supaya klaim "ringan" di sini tidak berupa tebakan.
+**Ukur sendiri, jangan percaya klaim:**
+
+```bash
+nova perf            # RAM terpakai, layanan berjalan, waktu boot, proses terberat
+nova perf --json     # untuk dibandingkan di CI atau antar-versi
+```
+
+Target server kosong (idle): RAM terpakai **< 150 MB**, layanan berjalan **< 25**. Angka resmi akan dipublikasikan
+setelah build pertama diukur di VM; sampai saat itu ini target, bukan hasil pengukuran.
 
 ## Tools bawaan
 
@@ -243,6 +256,7 @@ nova                       logo + bantuan
 nova banner [--static]     logo gradasi (animasi reveal)
 nova version               versi Fluxa OS
 nova info [--json]         ringkasan sistem (kernel, arch, CPU, disk)
+nova perf [--json]         jejak sistem: RAM, layanan berjalan, waktu boot, proses terberat
 nova doctor [--json] [--strict]
                            cek toolchain dev/devops/jaringan
 nova audit [--json] [--min N]
@@ -356,6 +370,7 @@ NovaOS/
 │   ├── nova/installer.py    installer Fluxa OS (nova-install)
 │   ├── nova/audit.py        nova audit
 │   ├── nova/netwatch.py     nova net watch
+│   ├── nova/perf.py         nova perf
 │   └── tests/               unit test
 ├── config/
 │   ├── package-lists/       daftar paket (nova.list.chroot)
@@ -400,7 +415,7 @@ installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada me
 - [x] Tampilan berwarna: CLI, prompt, MOTD, tmux
 - [x] CI: tes, shellcheck, build, dan rilis otomatis
 - [ ] Uji installer end-to-end di VM, lalu di mesin nyata 
-- [ ] Ukur ukuran ISO dan pemakaian RAM, lalu publikasikan
+- [ ] Ukur jejak runtime (`nova perf`) di VM, lalu publikasikan
 - [ ] Dukungan UEFI (ISO dan installer)
 - [ ] Pilihan partisi manual / LVM / enkripsi disk
 - [ ] Halaman unduhan di os.fluxa.co.id

@@ -29,10 +29,10 @@ TIMEZONES = [
     ("UTC", "Universal (disarankan untuk server cloud)"),
 ]
 PROFILES = [
-    ("full", "Lengkap", "semua tool dev + DevOps + jaringan (disarankan)"),
-    ("devops", "DevOps", "container & otomasi; Docker aktif saat boot"),
-    ("network", "Jaringan", "diagnostik & monitoring; Docker tidak aktif otomatis"),
-    ("dev", "Programmer", "toolchain pengembangan; Docker aktif saat boot"),
+    ("full", "Lengkap", "semua tool; Docker menyala saat pertama dipakai (hemat RAM)"),
+    ("devops", "DevOps", "container & otomasi; Docker selalu aktif (container auto-start)"),
+    ("network", "Jaringan", "diagnostik & monitoring; Docker nonaktif (RAM terhemat)"),
+    ("dev", "Programmer", "toolchain pengembangan; Docker menyala saat pertama dipakai"),
 ]
 RESERVED_USERS = {"root", "daemon", "bin", "sys", "sync", "games", "man", "lp", "mail", "news",
                   "uucp", "proxy", "www-data", "backup", "list", "irc", "nobody", "sshd", "ubuntu"}
@@ -118,6 +118,16 @@ def grub_default():
         'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\nGRUB_CMDLINE_LINUX=""\n'
         'GRUB_COLOR_NORMAL="light-cyan/black"\nGRUB_COLOR_HIGHLIGHT="black/light-magenta"\n'
     )
+
+
+def docker_units(profile):
+    """Perintah systemctl untuk Docker menurut profil (jejak RAM idle vs kebutuhan container)."""
+    if profile == "devops":      # container harus auto-start sesudah reboot
+        return [["enable", "docker", "containerd"]]
+    if profile == "network":     # tidak butuh Docker sama sekali
+        return [["disable", "docker", "containerd", "docker.socket"]]
+    # full/dev: dockerd baru jalan saat `docker` pertama dipakai (socket activation)
+    return [["disable", "docker", "containerd"], ["enable", "docker.socket"]]
 
 
 def fstab(uuid):
@@ -395,8 +405,8 @@ def configure(cfg, runner, t):
 
     # Layanan menurut profil
     runner.chroot(t, ["systemctl", "enable", "systemd-networkd", "systemd-resolved"], check=False)
-    runner.chroot(t, ["systemctl", "enable" if cfg["profile"] in ("full", "devops", "dev") else "disable", "docker"],
-                  check=False)
+    for cmd in docker_units(cfg["profile"]):
+        runner.chroot(t, ["systemctl"] + cmd, check=False)
     if cfg["firewall"]:
         runner.chroot(t, ["ufw", "allow", "22/tcp"], check=False)
         runner.run(["sed", "-i", "s/^ENABLED=.*/ENABLED=yes/", f"{t}/etc/ufw/ufw.conf"], check=False)
