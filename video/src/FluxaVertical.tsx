@@ -11,7 +11,7 @@ import { SAudit, SNet, SPerf, STerminal } from "./vertical/slidesB";
 import { SInstall, SOutro, SProfiles, SStatus } from "./vertical/slidesC";
 import { fall, iris, IRIS_CENTER_Y, IRIS_MAX, swing, warp } from "./vertical/transitions";
 import { SLIDE_THEME, V_EASE } from "./vertical/theme3d";
-import { AccentCtx, Hud } from "./vertical/ui";
+import { AccentCtx } from "./vertical/ui";
 
 export const V_T = 14; // transisi 3D (~0,47 detik): cukup untuk terbaca, tetap cepat
 type Slide = { name: string; dur: number; El: React.FC<{ lang: Lang }> };
@@ -108,10 +108,7 @@ const TransitionFX: React.FC = () => {
 };
 
 export const FluxaVertical: React.FC<{ lang?: Lang }> = ({ lang = "en" }) => {
-  const frame = useCurrentFrame();
-  const index = V_STARTS.filter((s, i) => i > 0 && frame >= s + V_T / 2).length;
   const timing = linearTiming({ durationInFrames: V_T, easing: V_EASE });
-  const accent = SLIDE_THEME[index].accent;
   return (
     <AbsoluteFill>
       <Galaxy starts={V_STARTS} T={V_T} />
@@ -130,7 +127,6 @@ export const FluxaVertical: React.FC<{ lang?: Lang }> = ({ lang = "en" }) => {
         })}
       </TransitionSeries>
       <TransitionFX />
-      <Hud index={index} total={V_SLIDES.length} progress={frame / V_TOTAL} accent={accent} />
     </AbsoluteFill>
   );
 };
