@@ -42,7 +42,13 @@ sed "s/@VERSION@/$VERSION/g" -i config/includes.chroot/etc/os-release \
 
 lb build 2>&1 | tee "$OUT/build.log"
 
-ISO=$(ls -1 live-image-*.iso | head -n1)
+# live-build 3.x menamai hasilnya binary.iso (atau binary.hybrid.iso untuk iso-hybrid)
+ISO=$(ls -1 binary.iso binary.hybrid.iso live-image-*.iso 2>/dev/null | head -n1 || true)
+if [ -z "$ISO" ]; then
+  echo "ERROR: file ISO tidak ditemukan. Isi direktori build:" >&2
+  ls -la >&2
+  exit 1
+fi
 mv "$ISO" "$OUT/fluxa-os-$VERSION-amd64.iso"
 ( cd "$OUT" && sha256sum "fluxa-os-$VERSION-amd64.iso" > "fluxa-os-$VERSION-amd64.iso.sha256" )
 echo "Selesai: $OUT/fluxa-os-$VERSION-amd64.iso"
