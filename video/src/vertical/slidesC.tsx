@@ -142,7 +142,14 @@ export const SOutro: React.FC<P> = ({ lang }) => {
   const d = useRise(66, 22, 20);
   return (
     <AbsoluteFill>
-      <Logo3D size={900} style={{ left: 90, top: 130 }} camZ={5.2} assembleDur={0} spin={0.02} phase={0.2} />
+      {/* peredam gelap di belakang teks: galaksi tidak boleh mengurangi keterbacaan */}
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(3,4,11,0) 0%, rgba(3,4,11,0) 44%, rgba(3,4,11,0.84) 56%, rgba(3,4,11,0.92) 100%)",
+        }}
+      />
+      <Logo3D size={900} style={{ left: 90, top: 130 }} camZ={5.2} assembleDur={0} spin={0.02} phase={0.2} fx />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 1010 }}>
         <div style={{ ...a, fontFamily: heading, fontWeight: 700, fontSize: 66, letterSpacing: "-0.03em", color: C.ink, textAlign: "center" }}>{t.outroGet}</div>
         <div
@@ -153,6 +160,7 @@ export const SOutro: React.FC<P> = ({ lang }) => {
             fontWeight: 700,
             fontSize: 112,
             letterSpacing: "-0.03em",
+            filter: "drop-shadow(0 0 30px rgba(6,196,249,0.35))",
             background: `linear-gradient(90deg, ${C.cyan}, ${C.violet})`,
             WebkitBackgroundClip: "text",
             color: "transparent",

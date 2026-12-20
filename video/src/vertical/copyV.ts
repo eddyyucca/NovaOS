@@ -6,6 +6,10 @@ export type CopyV = {
   badge: string;
   posHeadline: string;
   posPills: [string, string, string];
+  bootKicker: string;
+  bootTitle: string;
+  bootNote: string;
+  bootLive: string;
   diffKicker: string;
   diffTitle: string;
   diffRows: [string, string][];
@@ -43,6 +47,10 @@ export const COPY_V: Record<Lang, CopyV> = {
     badge: "ALPHA · CODENAME NOVA",
     posHeadline: "Lightweight Linux for the people who run servers.",
     posPills: ["Command-line only", "DevOps · Networking · Dev", "Ubuntu 24.04 base"],
+    bootKicker: "FIRST BOOT",
+    bootTitle: "The first screen you see.",
+    bootNote: "Real output of nova welcome. The interface text is Indonesian.",
+    bootLive: "Pasang Fluxa OS ke disk sekarang?",
     diffKicker: "WHY FLUXA OS",
     diffTitle: "Not just another Ubuntu.",
     diffRows: [
@@ -107,6 +115,10 @@ export const COPY_V: Record<Lang, CopyV> = {
     badge: "ALPHA · CODENAME NOVA",
     posHeadline: "Linux ringan untuk mereka yang menjalankan server.",
     posPills: ["Hanya command-line", "DevOps · Jaringan · Dev", "Berbasis Ubuntu 24.04"],
+    bootKicker: "BOOT PERTAMA",
+    bootTitle: "Layar pertama yang Anda lihat.",
+    bootNote: "Keluaran asli nova welcome dari sesi live Fluxa OS.",
+    bootLive: "Pasang Fluxa OS ke disk sekarang?",
     diffKicker: "KENAPA FLUXA OS",
     diffTitle: "Bukan sekadar Ubuntu lain.",
     diffRows: [

@@ -6,7 +6,7 @@ import { flip } from "@remotion/transitions/flip";
 import { Lang } from "./copy";
 import { C } from "./theme";
 import { Galaxy } from "./vertical/Galaxy";
-import { SCommands, SDiff, SIntro, SPositioning, SToolkit } from "./vertical/slidesA";
+import { SCommands, SDiff, SFirstBoot, SIntro, SPositioning, SToolkit } from "./vertical/slidesA";
 import { SAudit, SNet, SPerf, STerminal } from "./vertical/slidesB";
 import { SInstall, SOutro, SProfiles, SStatus } from "./vertical/slidesC";
 import { fall, iris, IRIS_CENTER_Y, IRIS_MAX, swing, warp } from "./vertical/transitions";
@@ -19,6 +19,7 @@ type Slide = { name: string; dur: number; El: React.FC<{ lang: Lang }> };
 export const V_SLIDES: Slide[] = [
   { name: "Intro", dur: 118, El: SIntro },
   { name: "Positioning", dur: 104, El: SPositioning },
+  { name: "FirstBoot", dur: 140, El: SFirstBoot },
   { name: "Different", dur: 126, El: SDiff },
   { name: "Toolkit", dur: 126, El: SToolkit },
   { name: "Commands", dur: 136, El: SCommands },
@@ -32,9 +33,9 @@ export const V_SLIDES: Slide[] = [
   { name: "Outro", dur: 156, El: SOutro },
 ];
 
-/** Jenis transisi ke slide berikutnya (12 transisi). */
+/** Jenis transisi ke slide berikutnya (13 transisi). */
 type Kind = "warp" | "cubeR" | "fall" | "iris" | "flip" | "cubeB" | "swing" | "cubeL";
-const KINDS: Kind[] = ["warp", "cubeR", "fall", "iris", "flip", "cubeB", "warp", "swing", "cubeL", "fall", "iris", "warp"];
+const KINDS: Kind[] = ["warp", "cubeR", "swing", "fall", "iris", "flip", "cubeB", "warp", "cubeL", "fall", "iris", "swing", "warp"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const presentationFor = (k: Kind): TransitionPresentation<any> => {

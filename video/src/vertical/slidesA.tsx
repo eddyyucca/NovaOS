@@ -17,7 +17,7 @@ export const SIntro: React.FC<P> = ({ lang }) => {
   const c = useRise(88, 22, 20);
   return (
     <AbsoluteFill>
-      <Logo3D size={1080} style={{ left: 0, top: 150 }} camZ={5.4} assembleAt={2} assembleDur={46} spin={0.022} />
+      <Logo3D size={1080} style={{ left: 0, top: 150 }} camZ={5.4} assembleAt={2} assembleDur={46} spin={0.022} fx />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 330 }}>
         <div
           style={{
@@ -239,6 +239,126 @@ export const SCommands: React.FC<P> = ({ lang }) => {
           );
         })}
       </div>
+    </Frame>
+  );
+};
+
+// Layar sambutan asli (`nova welcome`), disalin dari keluaran perintahnya di lebar 80 kolom.
+const LOGO_ASCII = [
+  " _____  _      _   _ __  __    _    ",
+  "|  ___|| |    | | | |\\ \\/ /   / \\   ",
+  "| |_   | |    | | | | \\  /   / _ \\  ",
+  "|  _|  | |___ | |_| | /  \\  / ___ \\ ",
+  "|_|    |_____| \\___/ /_/\\_\\/_/   \\_\\",
+];
+// Isi kotak `nova welcome` (tanpa karakter bingkai; bingkai digambar dengan border CSS agar garisnya menyambung).
+const WELCOME: [string, string][][] = [
+  [["Selamat datang di Fluxa OS 0.1.0 “Nova”", C.cyan], ["  -  by Fluxa Tritama Indonesia", C.violet]],
+  [],
+  [["nova doctor", C.cyan], ["       cek toolchain dev/DevOps/jaringan", C.ink]],
+  [["nova audit", C.cyan], ["        skor keamanan server + saran perbaikan", C.ink]],
+  [["nova net watch", C.cyan], ["    dashboard jaringan live", C.ink]],
+  [["nova net check", C.cyan], ["    cek DNS + konektivitas TCP", C.ink]],
+  [["nova --help", C.cyan], ["       semua perintah", C.ink]],
+  [],
+  [["Resmi: https://fluxa.co.id    Unduh & dokumentasi: https://os.fluxa.co.id", C.ink3]],
+];
+const lerpHex = (a: string, b: string, t: number) => {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(",")})`;
+};
+
+export const SFirstBoot: React.FC<P> = ({ lang }) => {
+  const frame = useCurrentFrame();
+  const v = COPY_V[lang];
+  const enter = reveal(frame, 6, 24);
+  const LOGIN_END = 34;
+  const typed = Math.max(0, Math.min(5, Math.floor((frame - 12) / 2)));
+  const cur = Math.floor(frame / 9) % 2 === 0;
+  return (
+    <Frame kicker={v.bootKicker} title={v.bootTitle} gap={44}>
+      <div style={{ margin: "0 -44px", perspective: 2000 }}>
+        <div
+          style={{
+            borderRadius: 24,
+            overflow: "hidden",
+            backgroundColor: C.os,
+            border: `1px solid ${C.line}`,
+            boxShadow: `0 50px 120px rgba(0,0,0,0.6), 0 0 120px ${C.violet}2a`,
+            opacity: enter,
+            transform: `${tiltUp(enter, 60)} rotateX(${interpolate(frame, [0, 126], [7, 1.5])}deg)`,
+          }}
+        >
+          <div style={{ height: 56, display: "flex", alignItems: "center", gap: 12, padding: "0 24px", backgroundColor: C.osBar, borderBottom: `1px solid ${C.line}` }}>
+            {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+              <div key={c} style={{ width: 16, height: 16, borderRadius: "50%", backgroundColor: c }} />
+            ))}
+            <div style={{ flex: 1, textAlign: "center", fontFamily: mono, fontSize: 21, color: C.ink3 }}>tty1 · fluxa-live</div>
+          </div>
+          <div style={{ padding: "26px 22px", height: 680, fontFamily: mono, fontSize: 19.5, lineHeight: 1.5, color: C.ink, whiteSpace: "pre" }}>
+            {frame < LOGIN_END ? (
+              <div style={{ fontSize: 26, lineHeight: 1.6 }}>
+                <div style={{ color: C.ink3 }}>Fluxa OS 0.1.0 “Nova” · tty1</div>
+                <div>
+                  <span style={{ color: C.ink }}>fluxa-live login: </span>
+                  <span style={{ color: C.cyan }}>{"fluxa".slice(0, typed)}</span>
+                  {cur && <span style={{ color: C.cyan }}>▌</span>}
+                </div>
+              </div>
+            ) : (
+              <>
+                <div style={{ fontSize: 31, lineHeight: 1.12, marginBottom: 34 }}>
+                  {LOGO_ASCII.map((ln, i) => {
+                    const p = reveal(frame, LOGIN_END + i * 3, 10);
+                    return (
+                      <div key={i} style={{ opacity: p, transform: `translateX(${(1 - p) * -30}px)`, fontWeight: 700 }}>
+                        {ln.split("").map((ch, j) => (
+                          <span key={j} style={{ color: lerpHex(C.cyan, C.violet, j / (ln.length - 1)) }}>
+                            {ch}
+                          </span>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div
+                  style={{
+                    position: "relative",
+                    width: "78ch",
+                    border: `2px solid ${C.violet}`,
+                    borderRadius: 10,
+                    padding: "22px 14px 14px",
+                    opacity: reveal(frame, LOGIN_END + 14, 10),
+                  }}
+                >
+                  <div style={{ position: "absolute", top: -17, left: 18, padding: "0 10px", backgroundColor: C.os, color: C.violet, fontWeight: 700 }}>
+                    FLUXA OS
+                  </div>
+                  {WELCOME.map((segs, i) => {
+                    const p = reveal(frame, LOGIN_END + 18 + i * 3, 8);
+                    return (
+                      <div key={i} style={{ opacity: p, minHeight: "1.5em" }}>
+                        {segs.map(([t, c], j) => (
+                          <span key={j} style={{ color: c, fontWeight: i === 0 && j === 0 ? 700 : 400 }}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div style={{ marginTop: 22, fontSize: 24, opacity: reveal(frame, 84, 10) }}>
+                  <span style={{ color: C.ink }}>  {v.bootLive} </span>
+                  <span style={{ color: C.green, fontWeight: 600 }}>[Y/n]</span>
+                  {cur && <span style={{ color: C.cyan }}> ▌</span>}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      <div style={{ ...panelStyle, marginTop: 28, alignSelf: "flex-start", borderRadius: 999, padding: "14px 30px", fontFamily: body, fontSize: 27, color: C.ink2, opacity: reveal(frame, 60, 16) }}>{v.bootNote}</div>
     </Frame>
   );
 };

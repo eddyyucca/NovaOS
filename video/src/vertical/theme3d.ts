@@ -17,6 +17,7 @@ export type GalaxyCfg = {
 export const SLIDE_THEME: { accent: string; g: GalaxyCfg }[] = [
   { accent: C.cyan, g: { p: [0.6, 1.5, -2.5], rx: 1.0, rz: -0.3, scale: 1.0 } }, // Intro (di belakang logo)
   { accent: C.violet, g: { p: [2.2, -3.2, -3], rx: 1.18, rz: 0.35, scale: 1.05 } }, // Positioning
+  { accent: C.violet, g: { p: [-1.6, -4.3, -3], rx: 1.1, rz: -0.4, scale: 1.1 } }, // First boot
   { accent: C.cyan, g: { p: [-2.0, -3.6, -3], rx: 0.95, rz: -0.5, scale: 1.1 } }, // Different
   { accent: C.violet, g: { p: [2.0, -4.0, -2], rx: 1.25, rz: 0.2, scale: 1.0 } }, // Toolkit
   { accent: C.blue, g: { p: [-1.5, -3.4, -3], rx: 1.05, rz: 0.55, scale: 1.1 } }, // Commands
