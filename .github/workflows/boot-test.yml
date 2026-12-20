@@ -1,0 +1,46 @@
+name: Boot test ISO
+
+# Menguji ISO yang SUDAH dibangun (tanpa build ulang 9 menit). Isi run_id dari run "Build Nova ISO" yang sukses.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID run build yang artifact nova-iso-nya akan diuji"
+        required: true
+      timeout:
+        description: "Batas tunggu boot (detik)"
+        default: "300"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nova-iso
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Pasang QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+      - name: Boot ISO di QEMU
+        env:
+          SHOT_DIR: shots
+        run: python3 tests/boot_test.py out/fluxa-os-*-amd64.iso boot-report.txt ${{ inputs.timeout }}
+      - name: Simpan laporan dan tangkapan layar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-report
+          path: |
+            boot-report.txt
+            shots/*.png

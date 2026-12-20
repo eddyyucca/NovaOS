@@ -77,10 +77,14 @@ jobs:
           sudo apt-get install -y qemu-system-x86
           sudo chmod 666 /dev/kvm 2>/dev/null || true
       - name: Boot ISO di QEMU
+        env:
+          SHOT_DIR: shots
         run: python3 tests/boot_test.py out/fluxa-os-*-amd64.iso boot-report.txt 1200
       - name: Simpan laporan
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: boot-report
-          path: boot-report.txt
+          path: |
+            boot-report.txt
+            shots/*.png
