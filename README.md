@@ -405,15 +405,35 @@ NO_COLOR=1 PYTHONPATH=cli python3 cli/bin/nova info
 
 Analisis lengkap, prioritas, dan keputusan terbuka ada di **[docs/ROADMAP.md](docs/ROADMAP.md)**.
 
-**Status: alpha.** CLI, installer (alur dan logika), dan tes unit sudah berjalan (`make test`).
-**Belum terbukti:** build ISO penuh dan boot-nya, serta installer pada disk nyata atau VM. Saat ini
-installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada mesin berisi data penting.
+**Status: alpha.**
+
+| Terbukti (CI otomatis) | Belum terbukti |
+|---|---|
+| ISO dibangun dari repo ini | Installer menulis ke disk (hanya `--dry-run` dan unit test) |
+| ISO **boot di QEMU (BIOS)** sampai prompt login | Boot di UEFI, di perangkat fisik, dan dari USB |
+| Login, `nova version/doctor/perf/audit` dan `nova-install --dry-run` berjalan di sistem yang boot | Instalasi lalu reboot ke sistem terpasang |
+| 24 unit test lulus | Jejak RAM sistem **terpasang** (yang diukur baru sesi live) |
+
+**Pengukuran pertama** (`nova perf` di dalam ISO live, QEMU + KVM, RAM 2 GB; dibuat oleh `tests/boot_test.py`):
+
+| Metrik | Hasil | Target idle | Catatan |
+|---|---|---|---|
+| Waktu boot (systemd) | 5,9 detik | - | VM dengan KVM |
+| Layanan berjalan | 16 | < 25 | Lolos |
+| RAM terpakai | 327 MB | < 150 MB | **Belum memenuhi target**, lihat di bawah |
+
+RAM 327 MB diukur pada **sesi live**, yang menyimpan lapisan tulis di RAM dan menjalankan `udev-worker`
+sementara saat boot, sehingga bukan angka sistem terpasang. Tetapi data ini sudah menunjukkan kandidat
+penghematan nyata: `fail2ban` (±40 MB), `unattended-upgrades` (±27 MB), dan `networkd-dispatcher` (±26 MB)
+semuanya daemon Python. Pengoptimalan ini ada di [rencana](docs/ROADMAP.md); angka sistem terpasang akan
+diukur setelah tes instalasi E2E ada.
 
 - [x] Kerangka build ISO (live-build di Docker)
 - [x] Perintah `nova`: `doctor`, `info`, `net` (ports, check, watch, top), `audit`, `update`, `banner`
 - [x] Installer TUI (`nova-install`) dengan `--dry-run` dan konfirmasi ketik-nama-disk
 - [x] Tampilan berwarna: CLI, prompt, MOTD, tmux
 - [x] CI: tes, shellcheck, build, dan rilis otomatis
+- [x] ISO boot di QEMU (BIOS), dibuktikan otomatis di CI
 - [ ] Uji installer end-to-end di VM, lalu di mesin nyata 
 - [ ] Ukur jejak runtime (`nova perf`) di VM, lalu publikasikan
 - [ ] Dukungan UEFI (ISO dan installer)

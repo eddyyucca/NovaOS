@@ -12,13 +12,16 @@ Semua klaim di sini dipisahkan antara **fakta (sudah terbukti)** dan **rencana (
 |---|---|---|
 | CLI `nova` (doctor, info, net, audit, welcome, update) | Berjalan | 19 unit test lulus, CI hijau |
 | Installer `nova-install` | Logika teruji, **belum pernah menyentuh disk** | Hanya `--dry-run` + unit test |
-| Build ISO | **Hampir**: bootstrap, 100+ paket, hook, initramfs, dan pembuatan ISO (1,4 GB) sudah lolos | 7 percobaan CI; kegagalan terakhir hanya di langkah hybrid |
-| Boot ISO | **Belum pernah dibuktikan** | Belum ada tes boot |
-| UEFI | Tidak ada | `live-build 3.0` hanya GRUB BIOS |
-| ISO untuk USB (hybrid) | Tidak ada | `isohybrid` tidak cocok dengan GRUB2 eltorito |
+| Build ISO | **Berjalan** (1,4 GB), 11 percobaan CI untuk sampai sini | Run CI hijau |
+| Boot ISO (BIOS, QEMU) | **Terbukti**: login, `nova *` berjalan, boot systemd 5,9 s, 16 layanan | `tests/boot_test.py` di CI |
+| ISO hybrid (USB) + boot UEFI | ISO dibuat dengan `grub-mkrescue` (BIOS+UEFI hybrid); **belum diuji** di UEFI/USB | Hanya BIOS yang diuji |
+| RAM idle | 327 MB di sesi live (target 150); belum diukur di sistem terpasang | `nova perf` |
 | Halaman `os.fluxa.co.id` | Siap di `site/`, **belum dipublikasikan** | Perlu aktivasi Pages + DNS |
 
 ### Temuan terpenting dari proses build
+
+0. **Image boot bawaan live-build 3 macet** (“Booting from DVD/CD…” tanpa menu GRUB). Diperbaiki dengan membuat ISO akhir
+   lewat `grub-mkrescue`. Ditemukan lewat tangkapan layar VGA otomatis dari QEMU, bukan tebakan.
 
 1. **Fondasi build kita usang.** Ubuntu 24.04 membawa `live-build 3.0~a57` (fork era 2012). Hampir semua
    kegagalan (opsi tak dikenal, tema syslinux hilang, `isohybrid`, initramfs tertunda, tanpa UEFI) berasal dari
@@ -141,9 +144,11 @@ dan mahal bila ditunda.
 Setiap tahap berakhir dengan sesuatu yang **dapat didemonstrasikan dan diuji otomatis**.
 
 ### v0.1.x — “Terbukti boot” (stabilkan)
-- [ ] ISO pertama selesai dibangun dan **boot di QEMU** (BIOS)
+- [x] ISO pertama selesai dibangun dan **boot di QEMU** (BIOS)
 - [ ] Rilis alpha pertama di GitHub Releases + `os.fluxa.co.id` aktif
-- [ ] Tes boot otomatis di CI (A2)
+- [x] Tes boot otomatis di CI (A2)
+- [ ] Tes boot UEFI (OVMF) di CI
+- [ ] Hemat RAM idle: tinjau `fail2ban`, `unattended-upgrades`, `networkd-dispatcher` (daemon Python ±90 MB total)
 - [ ] Ukur dan publikasikan jejak runtime dengan `nova perf`: RAM idle, layanan berjalan, waktu boot (A6)
 
 **Kriteria selesai:** CI menyatakan “ISO boot dan menampilkan prompt login” di setiap push ke `main`.
