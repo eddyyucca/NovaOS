@@ -27,7 +27,7 @@ lb config \
   --linux-flavours generic \
   --apt-indices false \
   --apt-recommends false \
-  --bootappend-live "boot=casper quiet username=fluxa hostname=fluxa-live" \
+  --bootappend-live "boot=casper quiet username=fluxa hostname=fluxa-live console=tty0 console=ttyS0,115200n8" \
   --zsync false \
   --source false \
   --memtest none
