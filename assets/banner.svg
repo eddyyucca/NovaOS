@@ -12,7 +12,8 @@
   <text x="560" y="58" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#6e7681">by</text>
   <text x="585" y="58" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" font-weight="bold" fill="#ff5fd7">Fluxa Tritama Indonesia</text>
   <text x="560" y="80" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#58a6ff">fluxa.co.id</text>
-  <text x="560" y="102" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#3fb950">Ubuntu 24.04 LTS base</text>
+  <text x="560" y="102" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#00d7ff">os.fluxa.co.id</text>
+  <text x="560" y="124" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14" fill="#3fb950">Ubuntu 24.04 LTS base</text>
   <g clip-path="url(#tc)"><text x="62" y="168" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="16" fill="#c9d1d9" xml:space="preserve">Linux CLI untuk server DevOps, networking &amp; programmer</text></g>
   <rect x="62" y="154" width="9" height="18" fill="#00d7ff"><animate attributeName="x" calcMode="discrete" values="63.0;72.6;82.2;91.8;101.4;111.0;120.6;130.2;139.8;149.4;159.0;168.6;178.2;187.8;197.4;207.0;216.6;226.2;235.8;245.4;255.0;264.6;274.2;283.8;293.4;303.0;312.6;322.2;331.8;341.4;351.0;360.6;370.2;379.8;389.4;399.0;408.6;418.2;427.8;437.4;447.0;456.6;466.2;475.8;485.4;495.0;504.6;514.2;523.8;533.4;543.0;552.6;562.2;571.8;581.4" dur="2.7s" fill="freeze"/><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
   <line x1="60" y1="190" x2="840" y2="190" stroke="#30363d" stroke-dasharray="4 6"/>

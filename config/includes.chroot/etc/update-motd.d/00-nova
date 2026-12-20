@@ -7,4 +7,5 @@ up=$(cut -d' ' -f1 /proc/loadavg)
 mem=$(free -m | awk '/Mem:/ {printf "%d/%d MB", $3, $2}')
 ip=$(hostname -I 2>/dev/null | awk '{print $1}')
 printf '\n  \033[38;5;244mload\033[0m \033[38;5;82m%s\033[0m  \033[38;5;244mmem\033[0m \033[38;5;220m%s\033[0m  \033[38;5;244mip\033[0m \033[38;5;45m%s\033[0m\n' "$up" "$mem" "$ip"
-printf '  \033[38;5;244mnova doctor | nova net check | nova net ports | nova --help\033[0m\n\n'
+printf '  \033[38;5;244mnova doctor | nova audit | nova net watch | nova --help\033[0m\n'
+printf '  \033[38;5;244mfluxa.co.id  |  os.fluxa.co.id\033[0m\n\n'

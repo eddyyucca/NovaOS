@@ -11,6 +11,10 @@ bash-completion
 man-db
 less
 chrony
+netplan.io
+systemd-resolved
+unattended-upgrades
+parted
 zram-tools
 earlyoom
 ufw

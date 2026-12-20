@@ -56,12 +56,13 @@ def badge(ok):
     return paint(" OK ", "bold", "green") if ok else paint("MISS", "bold", "red")
 
 
-def banner(version, vendor, site):
+def banner(version, vendor, site, download="https://os.fluxa.co.id"):
     lines = [gradient(line) for line in LOGO]
     lines.append("")
     lines.append(paint(f"  Nova {version}", "bold", "cyan") + paint("  |  ", "gray")
                  + paint(f"by {vendor}", "magenta") + paint("  |  ", "gray") + paint(site, "blue"))
     lines.append(paint("  OS CLI ringan untuk server DevOps, networking & programmer", "gray"))
+    lines.append(paint("  Unduh: ", "gray") + paint(download, "blue"))
     return "\n".join(lines)
 
 

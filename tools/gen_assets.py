@@ -57,7 +57,8 @@ def banner():
   <text x="560" y="58" font-family="{FONT}" font-size="14" fill="{C["gray"]}">by</text>
   <text x="585" y="58" font-family="{FONT}" font-size="14" font-weight="bold" fill="{C["magenta"]}">Fluxa Tritama Indonesia</text>
   <text x="560" y="80" font-family="{FONT}" font-size="14" fill="{C["blue"]}">fluxa.co.id</text>
-  <text x="560" y="102" font-family="{FONT}" font-size="14" fill="{C["green"]}">Ubuntu 24.04 LTS base</text>
+  <text x="560" y="102" font-family="{FONT}" font-size="14" fill="{C["cyan"]}">os.fluxa.co.id</text>
+  <text x="560" y="124" font-family="{FONT}" font-size="14" fill="{C["green"]}">Ubuntu 24.04 LTS base</text>
   <g clip-path="url(#tc)"><text x="62" y="168" font-family="{FONT}" font-size="16" fill="{C["fg"]}" xml:space="preserve">{esc(tag)}</text></g>
   <rect x="62" y="154" width="9" height="18" fill="{C["cyan"]}"><animate attributeName="x" calcMode="discrete" values="{cur}" dur="{dur}s" fill="freeze"/><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
   <line x1="60" y1="190" x2="840" y2="190" stroke="#30363d" stroke-dasharray="4 6"/>
@@ -83,7 +84,12 @@ def demo():
         ("cmd", p, "nova net ports", 0.9),
         ("out", [("PROTO ", C["cyan"]), ("STATE     ", C["cyan"]), ("ADDRESS             ", C["cyan"]), ("PORT", C["cyan"])], None, 0.12),
         ("out", [("tcp   ", C["blue"]), ("LISTEN    ", C["fg"]), ("0.0.0.0             ", C["yellow"]), ("22", C["fg"])], None, 0.12),
-        ("out", [("tcp   ", C["blue"]), ("LISTEN    ", C["fg"]), ("127.0.0.1           ", C["green"]), ("5432", C["fg"])], None, 1.2),
+        ("out", [("tcp   ", C["blue"]), ("LISTEN    ", C["fg"]), ("127.0.0.1           ", C["green"]), ("5432", C["fg"])], None, 0.9),
+        ("cmd", p, "nova audit", 0.9),
+        ("out", [("Skor  ", C["fg"]), ("82/100", C["green"]), ("  nilai ", C["fg"]), ("B", C["green"])], None, 0.12),
+        ("out", [("[", C["gray"]), (" OK ", C["green"]), ("] ", C["gray"]), ("Firewall (ufw)    ", C["fg"]), ("aktif", C["gray"])], None, 0.12),
+        ("out", [("[", C["gray"]), ("WARN", C["yellow"]), ("] ", C["gray"]), ("Login SSH dengan password", C["fg"])], None, 0.12),
+        ("out", [("       → Pasang kunci SSH lalu set PasswordAuthentication no", C["yellow"])], None, 1.4),
     ]
     lh, top, left = 24, 56, 24
     h = top + lh * len(lines) + 24
@@ -131,8 +137,43 @@ def demo():
 '''
 
 
+def installer():
+    w, h = 760, 392
+    cyc = 16.0
+    items = [("Menyiapkan disk", 0.9), ("Membuat filesystem", 2.2), ("Menyalin sistem Nova", 3.4),
+             ("Mengonfigurasi sistem", 9.4), ("Memasang bootloader GRUB", 11.2)]
+    rows = []
+    for i, (label, t0) in enumerate(items):
+        y = 168 + i * 26
+        rows.append(f'<text x="48" y="{y}" font-family="{FONT}" font-size="14" fill="{C["gray"]}" opacity="0">{esc("○ " + label)}'
+                    f'<set attributeName="opacity" to="1" begin="loop.begin+{t0}s" dur="{cyc - t0}s"/></text>')
+        rows.append(f'<text x="48" y="{y}" font-family="{FONT}" font-size="14" fill="{C["green"]}" opacity="0">{esc("● " + label)}'
+                    f'<set attributeName="opacity" to="1" begin="loop.begin+{t0 + 1.6 if i < 2 else t0 + (5.8 if i == 2 else 1.6)}s" dur="{cyc - t0}s"/></text>')
+    bar_w = 560
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Installer Nova">
+  <defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="{C["cyan"]}"/><stop offset="1" stop-color="{C["magenta"]}"/></linearGradient></defs>
+  <rect width="{w}" height="{h}" rx="12" fill="{C["bg"]}"/>
+  <rect x="0" y="0" width="{w}" height="36" rx="12" fill="{C["bar"]}"/><rect x="0" y="20" width="{w}" height="16" fill="{C["bar"]}"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f56"/><circle cx="42" cy="18" r="6" fill="#ffbd2e"/><circle cx="62" cy="18" r="6" fill="#27c93f"/>
+  <text x="{w / 2}" y="23" text-anchor="middle" font-family="{FONT}" font-size="12" fill="{C["gray"]}">nova-install</text>
+  <rect width="0" height="0"><animate id="loop" attributeName="x" from="0" to="0" begin="0s;loop.end+0.8s" dur="{cyc}s"/></rect>
+  <text x="48" y="74" font-family="{FONT}" font-size="22" font-weight="bold" fill="url(#bar)">NOVA</text>
+  <text x="120" y="74" font-family="{FONT}" font-size="13" fill="{C["magenta"]}">by Fluxa Tritama Indonesia</text>
+  <text x="48" y="104" font-family="{FONT}" font-size="14" fill="{C["fg"]}">Memasang Nova - jangan matikan komputer.</text>
+  <text x="48" y="128" font-family="{FONT}" font-size="12" fill="{C["gray"]}">disk /dev/vda  ·  profil DevOps  ·  host novabox</text>
+  <rect x="48" y="{168 + 5 * 26 + 6}" width="{bar_w}" height="14" rx="7" fill="#21262d"/>
+  <rect x="48" y="{168 + 5 * 26 + 6}" width="0" height="14" rx="7" fill="url(#bar)">
+    <animate attributeName="width" values="0;0;{bar_w * .08:.0f};{bar_w * .15:.0f};{bar_w * .72:.0f};{bar_w * .88:.0f};{bar_w * .97:.0f};{bar_w}" keyTimes="0;0.05;0.14;0.22;0.58;0.7;0.82;0.9" begin="loop.begin" dur="{cyc}s" fill="freeze"/>
+  </rect>
+  {"".join(rows)}
+  <text x="48" y="{h - 22}" font-family="{FONT}" font-size="14" font-weight="bold" fill="{C["green"]}" opacity="0">Nova berhasil dipasang. Selamat datang di Nova!<set attributeName="opacity" to="1" begin="loop.begin+13.2s" dur="2.8s"/></text>
+</svg>
+'''
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     (OUT / "banner.svg").write_text(banner(), encoding="utf-8")
     (OUT / "demo.svg").write_text(demo(), encoding="utf-8")
-    print("assets/banner.svg, assets/demo.svg dibuat")
+    (OUT / "installer.svg").write_text(installer(), encoding="utf-8")
+    print("assets/banner.svg, assets/demo.svg, assets/installer.svg dibuat")

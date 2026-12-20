@@ -9,3 +9,4 @@ if [ -n "${BASH_VERSION:-}" ] && [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   }
   PROMPT_COMMAND=__nova_ps1
 fi
+[ -r /etc/nova/welcome.sh ] && . /etc/nova/welcome.sh

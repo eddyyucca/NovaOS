@@ -17,6 +17,12 @@
   Karya orisinal <a href="https://fluxa.co.id"><b>Fluxa Tritama Indonesia</b></a>.
 </p>
 
+<p align="center">
+  <a href="https://os.fluxa.co.id"><b>⬇ Unduh Nova: os.fluxa.co.id</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://fluxa.co.id">Situs resmi: fluxa.co.id</a>
+</p>
+
 ---
 
 ## Demo
@@ -27,8 +33,89 @@
 
 > Animasi di atas dibuat dari SVG (tanpa GIF, tanpa JavaScript) oleh [`tools/gen_assets.py`](tools/gen_assets.py).
 
+## Unduh dan instal
+
+| | |
+|---|---|
+| **Unduh ISO** | **https://os.fluxa.co.id** |
+| Situs resmi Fluxa Tritama Indonesia | https://fluxa.co.id |
+| Rilis di GitHub | https://github.com/eddyyucca/NovaOS/releases |
+
+1. Unduh ISO dan verifikasi: `sha256sum -c nova-<versi>-amd64.iso.sha256`
+2. Tulis ke USB (`dd`, Rufus, balenaEtcher) atau pasang di VM (QEMU, VirtualBox, UTM).
+3. Boot dalam mode **BIOS/legacy** (UEFI belum didukung di v0.1).
+4. Sistem live langsung menyapa dan menawarkan instalasi. Jawab `Y`, atau jalankan kapan saja:
+
+```bash
+sudo nova-install
+```
+
+<p align="center">
+  <img src="assets/installer.svg" alt="Installer Nova" width="760">
+</p>
+
+**Installer Nova** (TUI berwarna, bahasa Indonesia, hanya ±7 langkah):
+
+| Langkah | Isi |
+|---|---|
+| 1. Disk | Memilih disk tujuan. Media instalasi dan disk terlalu kecil disembunyikan otomatis |
+| 2. Hostname | Nama komputer |
+| 3. Akun | Username dan password (min. 8 karakter), akun mendapat `sudo`; akun `root` dikunci |
+| 4. Zona waktu | WIB, WITA, WIT, UTC, atau ketik manual |
+| 5. Profil | Lengkap, DevOps, Jaringan, atau Programmer |
+| 6. Keamanan | Firewall `ufw` dengan SSH diizinkan |
+| 7. Konfirmasi | Ringkasan, lalu **ketik nama disk** untuk melanjutkan |
+
+Yang dilakukan installer: membuat satu partisi ext4 di disk (tanpa partisi swap, memakai zram), menyalin
+sistem dari media live, membuat `machine-id` dan kunci SSH host **baru per instalasi**, mengonfigurasi
+jaringan DHCP (netplan), lalu memasang GRUB. Uji tanpa risiko dengan `nova-install --dry-run`
+(hanya mencetak perintah, tidak menyentuh disk).
+
+> **Perhatian:** installer menghapus seluruh isi disk yang dipilih dan belum pernah diuji pada
+> mesin nyata. Cobalah di VM dulu. Status lengkapnya ada di [Status dan roadmap](#status-dan-roadmap).
+
+## Yang membuat Nova berbeda
+
+Nova bukan Ubuntu yang ditambah paket. Nova adalah distro CLI dengan alat dan perilaku bawaan sendiri:
+
+| | Nova | Ubuntu Server standar |
+|---|---|---|
+| Fokus | Server DevOps, jaringan, programmer | Serba guna |
+| `snap` | Tidak ada | Terpasang |
+| Memori | zram (zstd) + earlyoom | Tidak diatur khusus |
+| Jaringan | BBR + tuning server, toolkit diagnostik lengkap | Bawaan kernel; tool tambahan dipasang manual |
+| Tools | git, docker, tmux, tshark, mtr, iperf3, dan lainnya sudah ada | Dipasang manual |
+| Audit keamanan | `nova audit`: skor 0-100 + saran | Tidak ada perintah setara |
+| Dashboard jaringan | `nova net watch`: live di terminal | Tidak ada perintah setara |
+| Shell | Berwarna: prompt, `ls`, `man`, tmux, MOTD | Polos |
+
+Kolom Ubuntu menggambarkan instalasi *server* standar; bagian yang saya tulis "Tidak ada perintah setara"
+berarti tidak ada **satu perintah bawaan** yang melakukannya (tool pihak ketiga seperti `lynis` atau `btop` ada).
+
+### `nova audit`: skor keamanan server
+
+Satu perintah, hanya membaca (tidak mengubah apa pun), memberi skor **0-100** dan saran konkret:
+
+```text
+  Skor  82/100  nilai B
+  [ OK ] Firewall (ufw)                  aktif
+  [WARN] Login SSH dengan password       PasswordAuthentication yes
+         → Pasang kunci SSH lalu set 'PasswordAuthentication no'
+```
+
+Memeriksa: login root dan password SSH, firewall, fail2ban, update keamanan otomatis, hardening jaringan
+kernel, akun tanpa password, `sudo NOPASSWD`, port yang terbuka ke semua interface, dan status reboot.
+`nova audit --json` untuk pipeline; `nova audit --min 80` mengembalikan exit code 1 bila skor lebih rendah (cocok untuk CI/cron).
+
+### `nova net watch`: dashboard jaringan live
+
+Kecepatan masuk/keluar per interface dengan grafik sparkline, plus jumlah koneksi TCP (ESTABLISHED, LISTEN,
+TIME_WAIT, SYN_RECV). Membaca `/proc` langsung, tanpa dependensi dan hampir tanpa beban.
+
 ## Daftar isi
 
+- [Unduh dan instal](#unduh-dan-instal)
+- [Yang membuat Nova berbeda](#yang-membuat-nova-berbeda)
 - [Kenapa Nova](#kenapa-nova)
 - [Fitur utama](#fitur-utama)
 - [Tampilan berwarna](#tampilan-berwarna)
@@ -61,7 +148,8 @@ toolchain yang siap pakai, dan alat diagnostik jaringan di tempat yang tepat saa
 - **CLI-only**: tidak ada desktop environment, tidak ada display server.
 - **Berbasis Ubuntu 24.04 LTS (noble)**: repositori apt Ubuntu, kernel `generic`, dukungan jangka panjang.
 - **Berwarna di mana-mana**: logo gradasi, prompt, MOTD, output `nova`, tmux, `man`, `ls`.
-- **Perintah `nova`** sendiri: `doctor`, `info`, `net`, `update`, `banner` (opsi `--json` untuk skrip dan CI).
+- **Perintah `nova`** sendiri: `audit`, `doctor`, `info`, `net` (`ports`, `check`, `watch`, `top`), `update`, `banner` (opsi `--json` untuk skrip dan CI).
+- **Installer sendiri** (`nova-install`): TUI berwarna, 7 langkah, aman dengan konfirmasi dan `--dry-run`.
 - **Toolkit jaringan lengkap**: dari `ss` dan `mtr` sampai `tshark` dan `iperf3`.
 - **Siap container**: Docker dan Compose v2 terpasang, user `nova` sudah masuk grup `docker`.
 - **Dapat dibuat ulang**: seluruh ISO dibangun dari repo ini lewat `make iso` atau GitHub Actions.
@@ -141,7 +229,7 @@ Prinsip: **pasang hanya yang dipakai, buang yang tidak.**
 </details>
 
 > `kubectl` dan `terraform` **belum** ikut karena tidak ada di repositori Ubuntu.
-> Pemasang `nova install` ada di [roadmap](#status-dan-roadmap). `nova doctor` melaporkannya sebagai `MISS`.
+> Pemasang tool tambahan (`nova get`) ada di [roadmap](#status-dan-roadmap). `nova doctor` melaporkannya sebagai `MISS`.
 
 Gunakan `nmap`, `arp-scan`, dan `tcpdump` hanya pada jaringan yang Anda miliki atau yang izinnya Anda pegang.
 
@@ -154,9 +242,15 @@ nova version               versi Nova
 nova info [--json]         ringkasan sistem (kernel, arch, CPU, disk)
 nova doctor [--json] [--strict]
                            cek toolchain dev/devops/jaringan
+nova audit [--json] [--min N]
+                           skor keamanan server 0-100 + saran perbaikan
+nova welcome               layar sambutan
+nova install               installer (sama dengan sudo nova-install)
 nova net ports [--json]    port yang sedang listen
 nova net check [host[:port] ...] [--json]
                            cek DNS + koneksi TCP + latensi
+nova net watch [--interval S] [--once]
+                           dashboard jaringan live (sparkline + status TCP)
 nova net top [bandwidth|process|connections|packets]
                            buka monitor interaktif
 nova update [--dry-run]    update sistem (apt), butuh root
@@ -202,10 +296,12 @@ zram: `zstd`, 40% dari RAM (`/etc/default/zramswap`). Modul `tcp_bbr` dimuat saa
 
 ## Keamanan
 
-- **User default `nova` (password `nova`) hanya untuk percobaan.** Password dipaksa diganti saat login pertama.
-  Jangan menjalankan image ini di jaringan publik sebelum diganti. Untuk rilis produksi, gunakan cloud-init atau installer.
+- **Tidak ada akun dengan password bawaan di sistem terpasang.** Akun dibuat installer (password min. 8 karakter),
+  `root` dikunci, dan `machine-id` serta kunci SSH host dibuat baru untuk setiap instalasi.
+- **Sesi live** memakai user `nova` tanpa password (seperti live ISO pada umumnya). Jangan membuka SSH ke jaringan
+  tidak tepercaya saat menjalankan sesi live.
 - `ufw`, `fail2ban`, dan `openssh-server` terpasang dan diaktifkan.
-  **Aturan `ufw` belum dikonfigurasi**; atur sendiri, misalnya `sudo ufw allow ssh && sudo ufw enable`.
+  Installer dapat mengaktifkan `ufw` dengan SSH diizinkan. Cek kapan saja dengan `nova audit`.
 - Nova tidak mengirim telemetri apa pun.
 
 ## Build ISO
@@ -253,7 +349,10 @@ NovaOS/
 ├── cli/
 │   ├── bin/nova             entrypoint
 │   ├── nova/cli.py          perintah (doctor, info, net, update, banner)
-│   ├── nova/ui.py           warna, gradasi, spinner (tanpa dependensi)
+│   ├── nova/ui.py, tui.py   warna, gradasi, spinner, komponen TUI
+│   ├── nova/installer.py    installer Nova (nova-install)
+│   ├── nova/audit.py        nova audit
+│   ├── nova/netwatch.py     nova net watch
 │   └── tests/               unit test
 ├── config/
 │   ├── package-lists/       daftar paket (nova.list.chroot)
@@ -286,16 +385,21 @@ NO_COLOR=1 PYTHONPATH=cli python3 cli/bin/nova info
 
 ## Status dan roadmap
 
-**Status: alpha.** CLI dan unit test sudah berjalan. ISO **belum pernah dibangun dan diuji end-to-end**,
-jadi nama paket dan opsi `live-build` masih perlu diverifikasi pada build pertama.
+**Status: alpha.** CLI, installer (alur dan logika), dan tes unit sudah berjalan (`make test`).
+**Belum terbukti:** build ISO penuh dan boot-nya, serta installer pada disk nyata atau VM. Saat ini
+installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada mesin berisi data penting.
 
 - [x] Kerangka build ISO (live-build di Docker)
-- [x] Perintah `nova`: `doctor`, `info`, `net`, `update`, `banner`
+- [x] Perintah `nova`: `doctor`, `info`, `net` (ports, check, watch, top), `audit`, `update`, `banner`
+- [x] Installer TUI (`nova-install`) dengan `--dry-run` dan konfirmasi ketik-nama-disk
 - [x] Tampilan berwarna: CLI, prompt, MOTD, tmux
 - [x] CI: tes, shellcheck, build, dan rilis otomatis
-- [ ] Build ISO pertama dan boot-test di VM (build sedang diperbaiki; saat ini hanya boot BIOS/legacy, UEFI menyusul)
+- [ ] Uji installer end-to-end di VM, lalu di mesin nyata 
 - [ ] Ukur ukuran ISO dan pemakaian RAM, lalu publikasikan
-- [ ] `nova install <tool>` (kubectl, terraform, dan lainnya dari sumber resmi)
+- [ ] Dukungan UEFI (ISO dan installer)
+- [ ] Pilihan partisi manual / LVM / enkripsi disk
+- [ ] Halaman unduhan di os.fluxa.co.id
+- [ ] `nova get <tool>` (kubectl, terraform, dan lainnya dari sumber resmi)
 - [ ] Image cloud (cloud-init) dan WSL
 - [ ] Repositori paket APT milik Fluxa
 - [ ] Dukungan ARM64

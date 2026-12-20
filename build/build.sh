@@ -22,12 +22,12 @@ lb config \
   --mirror-bootstrap http://archive.ubuntu.com/ubuntu/ \
   --mirror-binary http://archive.ubuntu.com/ubuntu/ \
   --iso-application "Nova" \
-  --iso-publisher "Fluxa Tritama Indonesia; https://fluxa.co.id" \
+  --iso-publisher "Fluxa Tritama Indonesia; https://fluxa.co.id; download https://os.fluxa.co.id" \
   --iso-volume "Nova-$VERSION" \
   --linux-flavours generic \
   --apt-indices false \
   --apt-recommends false \
-  --bootappend-live "boot=casper quiet splash" \
+  --bootappend-live "boot=casper quiet username=nova hostname=nova-live" \
   --memtest none
 
 # Salin konfigurasi Nova (daftar paket, hooks, file branding)

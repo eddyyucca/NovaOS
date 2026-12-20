@@ -8,17 +8,17 @@ echo nova > /etc/hostname
 
 # --- CLI nova ---
 ln -sf /opt/nova/bin/nova /usr/local/bin/nova
-chmod +x /opt/nova/bin/nova
+ln -sf /opt/nova/bin/nova-install /usr/local/bin/nova-install
+chmod +x /opt/nova/bin/nova /opt/nova/bin/nova-install
 
 # --- Ringan: buang yang tidak perlu di server ---
 apt-get -y purge snapd lxd-installer ubuntu-advantage-tools 2>/dev/null || true
 apt-get -y autoremove --purge
 systemctl disable --now motd-news.timer 2>/dev/null || true
 
-# --- Pengguna default (password dipaksa ganti saat login pertama) ---
-useradd -m -s /bin/zsh -G sudo,docker nova || true
-echo "nova:nova" | chpasswd
-chage -d 0 nova
+# --- Pengguna ---
+# Tidak ada akun bawaan di image. Sesi live memakai user "nova" yang dibuat casper saat boot
+# (lihat username=nova di build.sh); sistem terpasang memakai akun yang dibuat installer.
 
 systemctl enable ssh docker chrony zramswap earlyoom ufw || true
 

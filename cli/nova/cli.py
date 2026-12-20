@@ -8,7 +8,7 @@ import socket
 import subprocess
 import sys
 
-from . import __version__, SITE, VENDOR, ui
+from . import __version__, DOWNLOAD, SITE, VENDOR, ui, tui
 
 # (nama, perintah versi) - toolchain yang diharapkan ada di Nova
 TOOLS = [
@@ -57,8 +57,71 @@ def cmd_version(args):
     return 0
 
 
+def cmd_welcome(args):
+    """Layar sambutan: login pertama di sistem terpasang, atau sesi live (--live)."""
+    print("\n".join(ui.gradient(l) for l in ui.LOGO))
+    print()
+    prof = ""
+    try:
+        prof = open("/etc/nova/profile").read().strip()
+    except OSError:
+        pass
+    lines = [
+        ui.paint(f"Selamat datang di Nova {__version__}", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
+        ui.paint(f"Profil: {prof}", "gray") if prof else "",
+        "",
+        f"{ui.paint('nova doctor', 'cyan')}       cek toolchain dev/DevOps/jaringan",
+        f"{ui.paint('nova audit', 'cyan')}        skor keamanan server + saran perbaikan",
+        f"{ui.paint('nova net watch', 'cyan')}    dashboard jaringan live",
+        f"{ui.paint('nova net check', 'cyan')}    cek DNS + konektivitas TCP",
+        f"{ui.paint('nova --help', 'cyan')}       semua perintah",
+        "",
+        ui.paint(f"Resmi: {SITE}    Unduh & dokumentasi: {DOWNLOAD}", "gray"),
+    ]
+    print(tui.box([l for l in lines if l is not None], "NOVA", "magenta"))
+    if args.live:
+        print()
+        if tui.confirm("  Pasang Nova ke disk sekarang?", True):
+            os.execvp("sudo", ["sudo", "nova-install"])
+        print(ui.paint("  Mode live: ketik 'sudo nova-install' kapan saja untuk memasang.", "gray"))
+    return 0
+
+
+def cmd_install(args):
+    from . import installer
+    return installer.main(args.rest)
+
+
+def cmd_audit(args):
+    from . import audit
+    checks = audit.run_checks()
+    pct, grade = audit.score(checks)
+    if args.json:
+        print(json.dumps(audit.to_dict(checks), indent=2))
+    else:
+        color = "green" if pct >= 75 else "yellow" if pct >= 50 else "red"
+        n = 30
+        filled = round(n * pct / 100)
+        print(ui.paint("\n  NOVA AUDIT", "bold", "cyan") + ui.paint("  - pemeriksaan keamanan (hanya membaca)\n", "gray"))
+        print(f"  Skor  {ui.paint(f'{pct}/100', color, 'bold')}  nilai {ui.paint(grade, color, 'bold')}")
+        print("  " + ui.paint("█" * filled, color) + ui.paint("░" * (n - filled), "gray") + "\n")
+        icon = {"ok": ui.paint(" OK ", "bold", "green"), "warn": ui.paint("WARN", "bold", "yellow"),
+                "fail": ui.paint("FAIL", "bold", "red"), "skip": ui.paint("SKIP", "gray")}
+        for c in checks:
+            print(f"  [{icon[c.status]}] {ui.paint(f'{c.title:36}', 'bold')} {ui.paint(c.detail, 'gray')}")
+            if c.hint and c.status in ("warn", "fail"):
+                print(f"         {ui.paint('→ ' + c.hint, 'yellow')}")
+        print()
+    return 1 if args.min and pct < args.min else 0
+
+
+def cmd_net_watch(args):
+    from . import netwatch
+    return netwatch.watch(args.interval, args.once)
+
+
 def cmd_banner(args):
-    text = ui.banner(__version__, VENDOR, SITE)
+    text = ui.banner(__version__, VENDOR, SITE, DOWNLOAD)
     if args.static:
         print(text)
     else:
@@ -219,6 +282,24 @@ def build_parser():
     p3.add_argument("mode", choices=["bandwidth", "process", "connections", "packets"], nargs="?", default="bandwidth")
     p3.set_defaults(func=cmd_net_top)
 
+    p4 = ns.add_parser("watch", help="dashboard jaringan live (Ctrl-C untuk keluar)")
+    p4.add_argument("--interval", type=float, default=1.0)
+    p4.add_argument("--once", action="store_true", help="satu sampel lalu keluar")
+    p4.set_defaults(func=cmd_net_watch)
+
+    a = sub.add_parser("audit", help="skor keamanan server (0-100) + saran")
+    a.add_argument("--json", action="store_true")
+    a.add_argument("--min", type=int, default=0, help="exit 1 bila skor di bawah nilai ini")
+    a.set_defaults(func=cmd_audit)
+
+    w = sub.add_parser("welcome", help="layar sambutan Nova")
+    w.add_argument("--live", action="store_true", help="tawarkan instalasi (sesi live)")
+    w.set_defaults(func=cmd_welcome)
+
+    i2 = sub.add_parser("install", help="pasang Nova ke disk (dari sesi live)")
+    i2.add_argument("rest", nargs=argparse.REMAINDER)
+    i2.set_defaults(func=cmd_install)
+
     u = sub.add_parser("update", help="update sistem (apt)")
     u.add_argument("--dry-run", action="store_true")
     u.set_defaults(func=cmd_update)
@@ -229,7 +310,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):
-        print(ui.banner(__version__, VENDOR, SITE))
+        print(ui.banner(__version__, VENDOR, SITE, DOWNLOAD))
         print()
         parser.print_help()
         return 0

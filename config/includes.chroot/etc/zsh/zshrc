@@ -17,3 +17,4 @@ for f in /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh \
 done
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
 [ -r /usr/share/doc/fzf/examples/key-bindings.zsh ] && . /usr/share/doc/fzf/examples/key-bindings.zsh
+[ -r /etc/nova/welcome.sh ] && . /etc/nova/welcome.sh
