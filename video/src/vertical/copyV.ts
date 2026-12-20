@@ -49,8 +49,8 @@ export const COPY_V: Record<Lang, CopyV> = {
     posPills: ["Command-line only", "DevOps · Networking · Dev", "Ubuntu 24.04 base"],
     bootKicker: "FIRST BOOT",
     bootTitle: "The first screen you see.",
-    bootNote: "Real output of nova welcome. The interface text is Indonesian.",
-    bootLive: "Pasang Fluxa OS ke disk sekarang?",
+    bootNote: "Real output of nova welcome on the live session.",
+    bootLive: "Install Fluxa OS to disk now?",
     diffKicker: "WHY FLUXA OS",
     diffTitle: "Not just another Ubuntu.",
     diffRows: [
@@ -117,8 +117,8 @@ export const COPY_V: Record<Lang, CopyV> = {
     posPills: ["Hanya command-line", "DevOps · Jaringan · Dev", "Berbasis Ubuntu 24.04"],
     bootKicker: "BOOT PERTAMA",
     bootTitle: "Layar pertama yang Anda lihat.",
-    bootNote: "Keluaran asli nova welcome dari sesi live Fluxa OS.",
-    bootLive: "Pasang Fluxa OS ke disk sekarang?",
+    bootNote: "Keluaran asli nova welcome di sesi live (berbahasa Inggris).",
+    bootLive: "Install Fluxa OS to disk now?",
     diffKicker: "KENAPA FLUXA OS",
     diffTitle: "Bukan sekadar Ubuntu lain.",
     diffRows: [

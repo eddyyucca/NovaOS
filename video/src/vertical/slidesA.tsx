@@ -253,15 +253,15 @@ const LOGO_ASCII = [
 ];
 // Isi kotak `nova welcome` (tanpa karakter bingkai; bingkai digambar dengan border CSS agar garisnya menyambung).
 const WELCOME: [string, string][][] = [
-  [["Selamat datang di Fluxa OS 0.1.0 “Nova”", C.cyan], ["  -  by Fluxa Tritama Indonesia", C.violet]],
+  [["Welcome to Fluxa OS 0.1.0 “Nova”", C.cyan], ["  -  by Fluxa Tritama Indonesia", C.violet]],
   [],
-  [["nova doctor", C.cyan], ["       cek toolchain dev/DevOps/jaringan", C.ink]],
-  [["nova audit", C.cyan], ["        skor keamanan server + saran perbaikan", C.ink]],
-  [["nova net watch", C.cyan], ["    dashboard jaringan live", C.ink]],
-  [["nova net check", C.cyan], ["    cek DNS + konektivitas TCP", C.ink]],
-  [["nova --help", C.cyan], ["       semua perintah", C.ink]],
+  [["nova doctor", C.cyan], ["       check your dev / DevOps / network toolchain", C.ink]],
+  [["nova audit", C.cyan], ["        server security score + advice", C.ink]],
+  [["nova net watch", C.cyan], ["    live network dashboard", C.ink]],
+  [["nova net check", C.cyan], ["    check DNS + TCP connectivity", C.ink]],
+  [["nova --help", C.cyan], ["       all commands", C.ink]],
   [],
-  [["Resmi: https://fluxa.co.id    Unduh & dokumentasi: https://os.fluxa.co.id", C.ink3]],
+  [["Official: https://fluxa.co.id    Download & docs: https://os.fluxa.co.id", C.ink3]],
 ];
 const lerpHex = (a: string, b: string, t: number) => {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));

@@ -67,23 +67,23 @@ def cmd_welcome(args):
     except OSError:
         pass
     lines = [
-        ui.paint(f"Selamat datang di Fluxa OS {__version__} “Nova”", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
-        ui.paint(f"Profil: {prof}", "gray") if prof else "",
+        ui.paint(f"Welcome to Fluxa OS {__version__} “Nova”", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
+        ui.paint(f"Profile: {prof}", "gray") if prof else "",
         "",
-        f"{ui.paint('nova doctor', 'cyan')}       cek toolchain dev/DevOps/jaringan",
-        f"{ui.paint('nova audit', 'cyan')}        skor keamanan server + saran perbaikan",
-        f"{ui.paint('nova net watch', 'cyan')}    dashboard jaringan live",
-        f"{ui.paint('nova net check', 'cyan')}    cek DNS + konektivitas TCP",
-        f"{ui.paint('nova --help', 'cyan')}       semua perintah",
+        f"{ui.paint('nova doctor', 'cyan')}       check your dev / DevOps / network toolchain",
+        f"{ui.paint('nova audit', 'cyan')}        server security score + advice",
+        f"{ui.paint('nova net watch', 'cyan')}    live network dashboard",
+        f"{ui.paint('nova net check', 'cyan')}    check DNS + TCP connectivity",
+        f"{ui.paint('nova --help', 'cyan')}       all commands",
         "",
-        ui.paint(f"Resmi: {SITE}    Unduh & dokumentasi: {DOWNLOAD}", "gray"),
+        ui.paint(f"Official: {SITE}    Download & docs: {DOWNLOAD}", "gray"),
     ]
     print(tui.box([l for l in lines if l is not None], "FLUXA OS", "magenta"))
     if args.live:
         print()
-        if tui.confirm("  Pasang Fluxa OS ke disk sekarang?", True):
+        if tui.confirm("  Install Fluxa OS to disk now?", True):
             os.execvp("sudo", ["sudo", "nova-install"])
-        print(ui.paint("  Mode live: ketik 'sudo nova-install' kapan saja untuk memasang.", "gray"))
+        print(ui.paint("  Live mode: run 'sudo nova-install' at any time to install.", "gray"))
     return 0
 
 
