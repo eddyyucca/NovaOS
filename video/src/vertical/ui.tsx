@@ -1,8 +1,18 @@
-import { ReactNode } from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { createContext, ReactNode, useContext } from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { reveal } from "../anim";
 import { body, heading, mono } from "../fonts";
 import { C } from "../theme";
+
+/** Warna aksen slide aktif (diisi FluxaVertical). */
+export const AccentCtx = createContext<string>(C.cyan);
+
+/** Naik dari bawah dengan kemiringan 3D (rotateX) dan maju dari kedalaman. */
+export const tiltUp = (p: number, y = 40) =>
+  `perspective(1400px) translate3d(0px, ${y * (1 - p)}px, ${-150 * (1 - p)}px) rotateX(${26 * (1 - p)}deg)`;
+/** Masuk dari samping dengan putaran rotateY. */
+export const tiltSide = (p: number, x = 40) =>
+  `perspective(1400px) translate3d(${x * (1 - p)}px, 0px, ${-130 * (1 - p)}px) rotateY(${(x > 0 ? -1 : 1) * 26 * (1 - p)}deg)`;
 
 export const panelStyle: React.CSSProperties = {
   backgroundColor: "rgba(7,11,24,0.66)",
@@ -16,7 +26,7 @@ export const panelStyle: React.CSSProperties = {
 export const useRise = (start: number, dur = 20, dist = 36) => {
   const frame = useCurrentFrame();
   const p = reveal(frame, start, dur);
-  return { opacity: p, translate: `0px ${interpolate(p, [0, 1], [dist, 0])}px` } as React.CSSProperties;
+  return { opacity: p, transform: tiltUp(p, dist) } as React.CSSProperties;
 };
 
 /** Kerangka slide: area aman untuk Reels/TikTok (atas ~180, bawah ~270). */
@@ -28,6 +38,7 @@ export const Frame: React.FC<{
   children?: ReactNode;
   gap?: number;
 }> = ({ kicker, title, titleSize = 98, sub, children, gap = 44 }) => {
+  const accent = useContext(AccentCtx);
   const k = useRise(0, 18, 20);
   const t = useRise(4, 22);
   const s = useRise(12, 22);
@@ -40,7 +51,7 @@ export const Frame: React.FC<{
           fontWeight: 600,
           fontSize: 28,
           letterSpacing: "0.16em",
-          color: C.cyan,
+          color: accent,
           textShadow: "0 2px 18px rgba(3,4,11,0.95)",
         }}
       >
@@ -71,7 +82,7 @@ export const Frame: React.FC<{
 };
 
 /** Bar HUD global: merek kecil, penghitung slide, dan progres. Berada di luar TransitionSeries. */
-export const Hud: React.FC<{ index: number; total: number; progress: number }> = ({ index, total, progress }) => (
+export const Hud: React.FC<{ index: number; total: number; progress: number; accent: string }> = ({ index, total, progress, accent }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     <div
       style={{
@@ -89,7 +100,7 @@ export const Hud: React.FC<{ index: number; total: number; progress: number }> =
       }}
     >
       <div style={{ color: C.ink }}>
-        FLUXA<span style={{ color: C.cyan }}> OS</span>
+        FLUXA<span style={{ color: accent }}> OS</span>
         <span style={{ color: C.ink3 }}> · NOVA</span>
       </div>
       <div style={{ color: C.ink3 }}>
@@ -102,8 +113,8 @@ export const Hud: React.FC<{ index: number; total: number; progress: number }> =
           width: `${progress * 100}%`,
           height: "100%",
           borderRadius: 4,
-          background: `linear-gradient(90deg, ${C.cyan}, ${C.violet})`,
-          boxShadow: `0 0 18px ${C.cyan}88`,
+          background: `linear-gradient(90deg, ${C.cyan}, ${accent})`,
+          boxShadow: `0 0 18px ${accent}aa`,
         }}
       />
     </div>

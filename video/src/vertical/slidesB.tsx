@@ -7,7 +7,7 @@ import { C } from "../theme";
 import { Gauge } from "../scenes/AuditScene";
 import { Bars, COLS, signal } from "../scenes/NetScene";
 import { COPY_V } from "./copyV";
-import { Frame, panelStyle } from "./ui";
+import { Frame, panelStyle, tiltSide, tiltUp } from "./ui";
 
 type P = { lang: Lang };
 type Seg = [string, string];
@@ -25,9 +25,9 @@ const ITEMS: Item[] = [
   { at: 58, kind: "out", segs: [...ok, ["mtr      ", C.ink], ["0.95", C.ink3]] },
   { at: 64, kind: "out", segs: [...miss, ["kubectl", C.ink]] },
   { at: 80, kind: "cmd", text: "nova net check" },
-  { at: 104, kind: "out", segs: [...ok, ["1.1.1.1    ", C.white], [":443 ", C.ink3], ["12.4 ms", C.green]] },
-  { at: 112, kind: "out", segs: [...ok, ["8.8.8.8    ", C.white], [":53  ", C.ink3], ["14.1 ms", C.green]] },
-  { at: 120, kind: "out", segs: [...ok, ["fluxa.co.id", C.white], [":443 ", C.ink3], ["21.7 ms", C.green]] },
+  { at: 104, kind: "out", segs: [...ok, ["1.1.1.1     ", C.white], [":443 ", C.ink3], ["12.4 ms", C.green]] },
+  { at: 112, kind: "out", segs: [...ok, ["8.8.8.8     ", C.white], [":53  ", C.ink3], ["14.1 ms", C.green]] },
+  { at: 120, kind: "out", segs: [...ok, ["fluxa.co.id ", C.white], [":443 ", C.ink3], ["21.7 ms", C.green]] },
 ];
 
 export const STerminal: React.FC<P> = ({ lang }) => {
@@ -47,9 +47,8 @@ export const STerminal: React.FC<P> = ({ lang }) => {
             backgroundColor: C.os,
             border: `1px solid ${C.line}`,
             boxShadow: `0 50px 120px rgba(0,0,0,0.6), 0 0 120px ${C.cyan}22`,
-            transform: `rotateX(${interpolate(frame, [0, 150], [10, 3])}deg)`,
             opacity: enter,
-            translate: `0px ${interpolate(enter, [0, 1], [60, 0])}px`,
+            transform: `${tiltUp(enter, 60)} rotateX(${interpolate(frame, [0, 150], [8, 2])}deg)`,
           }}
         >
           <div style={{ height: 62, display: "flex", alignItems: "center", gap: 12, padding: "0 26px", backgroundColor: C.osBar, borderBottom: `1px solid ${C.line}` }}>
@@ -121,11 +120,11 @@ export const SAudit: React.FC<P> = ({ lang }) => {
           </div>
         </div>
       </div>
-      <div style={{ ...panelStyle, padding: "26px 32px", fontFamily: mono, fontSize: 32, lineHeight: 1.65 }}>
+      <div style={{ ...panelStyle, padding: "26px 32px", fontFamily: mono, fontSize: 32, lineHeight: 1.65, opacity: reveal(frame, 50, 14) }}>
         {t.auditChecks.map(([name, st], i) => {
           const p = reveal(frame, 60 + i * 8, 14);
           return (
-            <div key={name} style={{ opacity: p, translate: `${interpolate(p, [0, 1], [30, 0])}px 0px` }}>
+            <div key={name} style={{ opacity: p, transform: tiltSide(p, 30) }}>
               <span style={{ color: C.ink3 }}>[</span>
               <span style={{ color: st === "ok" ? C.green : C.yellow, fontWeight: 600 }}>{st === "ok" ? " OK " : "WARN"}</span>
               <span style={{ color: C.ink3 }}>] </span>
@@ -215,7 +214,7 @@ export const SPerf: React.FC<P> = ({ lang }) => {
         {v.perfRows.map(([h, d], i) => {
           const p = reveal(frame, 40 + i * 10, 18);
           return (
-            <div key={h} style={{ ...panelStyle, padding: "34px 34px", borderLeft: `6px solid ${cols[i]}`, opacity: p, translate: `${interpolate(p, [0, 1], [-50, 0])}px 0px` }}>
+            <div key={h} style={{ ...panelStyle, padding: "34px 34px", borderLeft: `6px solid ${cols[i]}`, opacity: p, transform: tiltSide(p, -50) }}>
               <div style={{ fontFamily: mono, fontWeight: 600, fontSize: 38, color: cols[i] }}>{h}</div>
               <div style={{ marginTop: 6, fontFamily: body, fontSize: 28, lineHeight: 1.3, color: C.ink2 }}>{d}</div>
             </div>

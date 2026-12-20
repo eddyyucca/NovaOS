@@ -31,7 +31,8 @@ npx remotion still Intro out/intro.png --frame=100        # satu frame
 
 ## Versi vertikal 9:16 (Reels / TikTok / Shorts)
 
-Tema galaksi (seperti os.fluxa.co.id), 13 slide dengan transisi cepat 0,3 detik, 1080×1920, ±50 detik.
+Tema galaksi (seperti os.fluxa.co.id), 13 slide, 8 jenis transisi 3D (warp, cube, flip, swing, fall, iris), 1080×1920, ±50 detik.
+Latar galaksi berganti pose dan warna aksen per slide (`src/vertical/theme3d.ts`); transisi ada di `src/vertical/transitions.tsx`.
 
 ```bash
 npx remotion render FluxaOS-Vertical-EN out/fluxa-os-nova-vertical-en.mp4 --codec=h264 --crf=18

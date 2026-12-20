@@ -5,7 +5,7 @@ import { reveal } from "../anim";
 import { body, heading, mono } from "../fonts";
 import { C } from "../theme";
 import { COPY_V } from "./copyV";
-import { Frame, panelStyle, useRise } from "./ui";
+import { Frame, panelStyle, useRise, tiltSide, tiltUp } from "./ui";
 
 type P = { lang: Lang };
 const accent = { cyan: C.cyan, violet: C.violet, green: C.green } as const;
@@ -63,7 +63,7 @@ export const SPositioning: React.FC<P> = ({ lang }) => {
   const words = v.posHeadline.split(" ");
   return (
     <AbsoluteFill style={{ padding: "0 76px", justifyContent: "center" }}>
-      <div style={{ fontFamily: heading, fontWeight: 700, fontSize: 124, lineHeight: 1.04, letterSpacing: "-0.035em", color: C.ink }}>
+      <div style={{ fontFamily: heading, fontWeight: 700, fontSize: 112, lineHeight: 1.06, letterSpacing: "-0.035em", color: C.ink, textWrap: "balance" }}>
         {words.map((w, i) => {
           const p = reveal(frame, 2 + i * 3, 18);
           const emph = /^(Lightweight|Linux|ringan)/i.test(w);
@@ -74,7 +74,7 @@ export const SPositioning: React.FC<P> = ({ lang }) => {
                 display: "inline-block",
                 marginRight: "0.24em",
                 opacity: p,
-                translate: `0px ${interpolate(p, [0, 1], [44, 0])}px`,
+                transform: tiltUp(p, 44),
                 color: emph ? C.cyan : C.ink,
               }}
             >
@@ -99,7 +99,7 @@ export const SPositioning: React.FC<P> = ({ lang }) => {
                 fontSize: 34,
                 color: col,
                 opacity: p,
-                translate: `${interpolate(p, [0, 1], [-50, 0])}px 0px`,
+                transform: tiltSide(p, -50),
               }}
             >
               {label}
@@ -130,7 +130,7 @@ export const SDiff: React.FC<P> = ({ lang }) => {
                 alignItems: "center",
                 padding: "42px 36px",
                 opacity: p,
-                translate: `0px ${interpolate(p, [0, 1], [50, 0])}px`,
+                transform: tiltUp(p, 50),
               }}
             >
               <div
@@ -216,7 +216,7 @@ export const SCommands: React.FC<P> = ({ lang }) => {
   const v = COPY_V[lang];
   return (
     <Frame kicker={v.cmdKicker} title={v.cmdTitle} gap={44}>
-      <div style={{ ...panelStyle, padding: "14px 34px" }}>
+      <div style={{ ...panelStyle, padding: "14px 34px", opacity: reveal(frame, 4, 14) }}>
         {v.cmdRows.map(([cmd, d], i) => {
           const p = reveal(frame, 16 + i * 7, 16);
           return (
@@ -226,7 +226,7 @@ export const SCommands: React.FC<P> = ({ lang }) => {
                 padding: "30px 0",
                 borderBottom: i < v.cmdRows.length - 1 ? `1px solid ${C.line}` : "none",
                 opacity: p,
-                translate: `${interpolate(p, [0, 1], [60, 0])}px 0px`,
+                transform: tiltSide(p, 60),
               }}
             >
               <div style={{ fontFamily: mono, fontWeight: 600, fontSize: 48 }}>

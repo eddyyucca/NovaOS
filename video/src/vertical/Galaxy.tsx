@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import { C } from "../theme";
+import { GalaxyCfg, SLIDE_THEME, V_EASE } from "./theme3d";
 
 const ARMS = 3;
 const RADIUS = 8;
@@ -70,66 +71,100 @@ const buildStars = () => {
   return g;
 };
 
-const Scene: React.FC<{ pulse: number }> = ({ pulse }) => {
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Pose + warna galaksi pada frame tertentu: berhenti di tiap slide, bergeser halus saat transisi. */
+const poseAt = (frame: number, starts: number[], T: number) => {
+  let k = 0;
+  starts.forEach((s, i) => {
+    if (frame >= s) k = i;
+  });
+  const raw = k === 0 ? 1 : Math.min(1, Math.max(0, (frame - starts[k]) / T));
+  const e = k === 0 ? 1 : V_EASE(raw);
+  const a: GalaxyCfg = SLIDE_THEME[Math.max(0, k - 1)].g;
+  const b: GalaxyCfg = SLIDE_THEME[k].g;
+  const col = new THREE.Color(SLIDE_THEME[Math.max(0, k - 1)].accent).lerp(new THREE.Color(SLIDE_THEME[k].accent), e);
+  return {
+    p: [lerp(a.p[0], b.p[0], e), lerp(a.p[1], b.p[1], e), lerp(a.p[2], b.p[2], e)] as [number, number, number],
+    rx: lerp(a.rx, b.rx, e),
+    rz: lerp(a.rz, b.rz, e),
+    scale: lerp(a.scale, b.scale, e),
+    col,
+    // 0 di slide diam, puncak di tengah transisi
+    kick: k === 0 ? 0 : Math.sin(Math.PI * raw),
+  };
+};
+
+const Scene: React.FC<{ starts: number[]; T: number }> = ({ starts, T }) => {
   const frame = useCurrentFrame();
   const tex = useMemo(glowTexture, []);
   const geo = useMemo(build, []);
   const stars = useMemo(buildStars, []);
+  const pose = poseAt(frame, starts, T);
 
-  const spin = frame * 0.0042 + pulse * 0.12;
-  const scale = 1 + frame * 0.00035 + pulse * 0.07;
+  const spin = frame * 0.0042 + pose.kick * 0.35;
+  const scale = pose.scale * (1 + frame * 0.0003 + pose.kick * 0.22);
+  const tint = new THREE.Color("#FFFFFF").lerp(pose.col, 0.42);
 
   return (
     <>
-      <points geometry={stars}>
-        <pointsMaterial size={0.34} map={tex} transparent depthWrite={false} color="#FFFFFF" opacity={0.85} />
-      </points>
-      {/* awan nebula */}
+      <group scale={1 + pose.kick * 0.18} rotation={[0, frame * 0.0006, 0]}>
+        <points geometry={stars}>
+          <pointsMaterial size={0.34} map={tex} transparent depthWrite={false} color="#FFFFFF" opacity={0.85} />
+        </points>
+      </group>
+      {/* awan nebula: warna ikut aksen slide */}
       {[
-        { p: [-6, 5, -10], s: 22, c: C.violet, o: 0.2 },
-        { p: [7, -7, -12], s: 26, c: C.cyan, o: 0.14 },
-        { p: [-4, -12, -8], s: 20, c: "#4B3AA8", o: 0.16 },
+        { p: [-6, 5, -10], s: 22, mix: 0.0, o: 0.2 },
+        { p: [7, -7, -12], s: 26, mix: 1.0, o: 0.16 },
+        { p: [-4, -12, -8], s: 20, mix: 0.5, o: 0.18 },
       ].map((n, i) => (
         <sprite key={i} position={n.p as [number, number, number]} scale={[n.s, n.s, 1]}>
-          <spriteMaterial map={tex} color={n.c} transparent opacity={n.o} depthWrite={false} blending={THREE.AdditiveBlending} />
+          <spriteMaterial
+            map={tex}
+            color={new THREE.Color(C.violet).lerp(pose.col, n.mix)}
+            transparent
+            opacity={n.o + pose.kick * 0.1}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
         </sprite>
       ))}
-      <group position={[1.2, 3.0, -3]} rotation={[1.08, 0, -0.3 + Math.sin(frame * 0.01) * 0.04]} scale={scale}>
+      <group position={pose.p} rotation={[pose.rx, 0, pose.rz + Math.sin(frame * 0.01) * 0.04]} scale={scale}>
         <group rotation={[0, spin, 0]}>
           <points geometry={geo}>
             <pointsMaterial
               size={0.085}
               map={tex}
               vertexColors
+              color={tint}
               transparent
               depthWrite={false}
               blending={THREE.AdditiveBlending}
-              opacity={0.95 + pulse * 0.05}
+              opacity={0.95}
             />
           </points>
         </group>
-        <sprite scale={[4.6 + pulse * 0.8, 4.6 + pulse * 0.8, 1]}>
-          <spriteMaterial map={tex} color="#BFEFFF" transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <sprite scale={[4.6 + pose.kick * 1.4, 4.6 + pose.kick * 1.4, 1]}>
+          <spriteMaterial map={tex} color={new THREE.Color("#FFFFFF").lerp(pose.col, 0.55)} transparent opacity={0.55 + pose.kick * 0.2} depthWrite={false} blending={THREE.AdditiveBlending} />
         </sprite>
       </group>
     </>
   );
 };
 
-/** Galaksi berputar yang menjadi latar tetap seluruh video; berdenyut tipis di tiap pergantian slide. */
-export const Galaxy: React.FC<{ pulses: number[] }> = ({ pulses }) => {
-  const frame = useCurrentFrame();
-  const pulse = Math.min(1, pulses.reduce((a, b) => a + Math.exp(-Math.abs(frame - b) / 7), 0));
+/** Galaksi berputar sebagai latar tetap; pose & warnanya berganti per slide (lihat SLIDE_THEME). */
+export const Galaxy: React.FC<{ starts: number[]; T: number }> = ({ starts, T }) => {
+  const top = 0.7;
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg }}>
       <ThreeCanvas width={1080} height={1920} camera={{ position: [0, 0, 11], fov: 52 }} style={{ position: "absolute", inset: 0 }}>
-        <Scene pulse={pulse} />
+        <Scene starts={starts} T={T} />
       </ThreeCanvas>
-      {/* peredam di atas/bawah supaya teks tetap terbaca */}
+      {/* peredam atas/bawah supaya teks dan HUD tetap terbaca */}
       <AbsoluteFill
         style={{
-          background:
-            "linear-gradient(180deg, rgba(3,4,11,0.72) 0%, rgba(3,4,11,0.38) 26%, rgba(3,4,11,0.06) 38%, rgba(3,4,11,0.1) 55%, rgba(3,4,11,0.72) 100%)",
+          background: `linear-gradient(180deg, rgba(3,4,11,${top}) 0%, rgba(3,4,11,0.4) 24%, rgba(3,4,11,0.05) 40%, rgba(3,4,11,0.05) 78%, rgba(3,4,11,0.55) 100%)`,
         }}
       />
     </AbsoluteFill>

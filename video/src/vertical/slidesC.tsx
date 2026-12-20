@@ -5,7 +5,7 @@ import { reveal } from "../anim";
 import { body, heading, mono } from "../fonts";
 import { C } from "../theme";
 import { COPY_V } from "./copyV";
-import { Frame, panelStyle, useRise } from "./ui";
+import { Frame, panelStyle, useRise, tiltSide, tiltUp } from "./ui";
 
 type P = { lang: Lang };
 
@@ -19,7 +19,7 @@ export const SInstall: React.FC<P> = ({ lang }) => {
   const prog = interpolate(frame, [at, at + steps.length * gap], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Frame kicker={v.installKicker} title={t.installTitle} titleSize={90} gap={36}>
-      <div style={{ ...panelStyle, padding: "26px 30px" }}>
+      <div style={{ ...panelStyle, padding: "26px 30px", opacity: reveal(frame, 4, 14) }}>
         {steps.map(([h, d], i) => {
           const start = at + i * gap;
           const done = frame >= start + gap;
@@ -27,7 +27,7 @@ export const SInstall: React.FC<P> = ({ lang }) => {
           const p = reveal(frame, 10 + i * 4, 16);
           const col = done ? C.green : cur ? C.cyan : C.ink3;
           return (
-            <div key={h} style={{ display: "flex", gap: 26, alignItems: "center", padding: "26px 0", opacity: p, translate: `${interpolate(p, [0, 1], [40, 0])}px 0px` }}>
+            <div key={h} style={{ display: "flex", gap: 26, alignItems: "center", padding: "26px 0", opacity: p, transform: tiltSide(p, 40) }}>
               <div
                 style={{
                   width: 68,
@@ -85,7 +85,7 @@ export const SProfiles: React.FC<P> = ({ lang }) => {
                 padding: "34px 30px",
                 minHeight: 340,
                 opacity: p,
-                translate: `0px ${interpolate(p, [0, 1], [60, 0])}px`,
+                transform: tiltUp(p, 60),
                 borderTop: `5px solid ${cols[i]}`,
                 boxShadow: `0 30px 90px rgba(0,0,0,0.45), 0 0 60px ${cols[i]}22`,
               }}
@@ -107,7 +107,7 @@ export const SStatus: React.FC<P> = ({ lang }) => {
     const p = reveal(frame, (done ? 18 : 56) + i * 8, 16);
     const col = done ? C.green : C.yellow;
     return (
-      <div style={{ display: "flex", gap: 20, alignItems: "center", padding: "18px 0", opacity: p, translate: `${interpolate(p, [0, 1], [40, 0])}px 0px` }}>
+      <div style={{ display: "flex", gap: 20, alignItems: "center", padding: "18px 0", opacity: p, transform: tiltSide(p, 40) }}>
         <div style={{ width: 44, height: 44, flex: "none", borderRadius: 12, border: `2px solid ${col}`, color: col, fontFamily: mono, fontWeight: 600, fontSize: 26, display: "flex", alignItems: "center", justifyContent: "center" }}>
           {done ? "✓" : "→"}
         </div>
@@ -117,7 +117,7 @@ export const SStatus: React.FC<P> = ({ lang }) => {
   };
   return (
     <Frame kicker={v.statusKicker} title={v.statusTitle} gap={44}>
-      <div style={{ ...panelStyle, padding: "34px 36px", borderLeft: `6px solid ${C.green}` }}>
+      <div style={{ ...panelStyle, padding: "34px 36px", borderLeft: `6px solid ${C.green}`, opacity: reveal(frame, 6, 14) }}>
         <div style={{ fontFamily: mono, fontWeight: 600, fontSize: 26, letterSpacing: "0.14em", color: C.green }}>{v.statusDoneLabel.toUpperCase()}</div>
         {v.statusDone.map((s, i) => (
           <Row key={s} text={s} i={i} done />
@@ -144,7 +144,7 @@ export const SOutro: React.FC<P> = ({ lang }) => {
     <AbsoluteFill>
       <Logo3D size={900} style={{ left: 90, top: 130 }} camZ={5.2} assembleDur={0} spin={0.02} phase={0.2} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-start", paddingTop: 1010 }}>
-        <div style={{ ...a, fontFamily: heading, fontWeight: 700, fontSize: 78, letterSpacing: "-0.03em", color: C.ink, textAlign: "center" }}>{t.outroGet}</div>
+        <div style={{ ...a, fontFamily: heading, fontWeight: 700, fontSize: 66, letterSpacing: "-0.03em", color: C.ink, textAlign: "center" }}>{t.outroGet}</div>
         <div
           style={{
             ...b,
