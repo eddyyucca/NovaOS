@@ -6,10 +6,10 @@ import { reveal } from "../anim";
 import { body, heading, mono } from "../fonts";
 import { C } from "../theme";
 
-const COLS = 34;
+export const COLS = 34;
 
 /** Sinyal lalu lintas sintetis tapi deterministik; bergulir ke kiri seiring frame. */
-const signal = (idx: number, frame: number, row: number): number => {
+export const signal = (idx: number, frame: number, row: number): number => {
   const s = idx + frame * 0.3;
   const base =
     0.34 + 0.26 * Math.sin(s * 0.33 + row * 1.7) + 0.16 * Math.sin(s * 0.91 + 1.3 + row) +
@@ -17,7 +17,7 @@ const signal = (idx: number, frame: number, row: number): number => {
   return Math.max(0.05, Math.min(1, base));
 };
 
-const Bars: React.FC<{ rise: number }> = ({ rise }) => {
+export const Bars: React.FC<{ rise: number }> = ({ rise }) => {
   const frame = useCurrentFrame();
   return (
     <group rotation={[-0.5, Math.sin(frame * 0.02) * 0.28, 0]} position={[0, -0.3, 0]}>

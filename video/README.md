@@ -28,3 +28,15 @@ npx remotion still Intro out/intro.png --frame=100        # satu frame
 - Font dimuat dari `public/fonts` (Space Grotesk, Inter, JetBrains Mono, lisensi SIL OFL), jadi render tidak butuh internet.
 - Angka di adegan Audit dan Network adalah **contoh** (diberi label "Sample output"), bukan hasil ukur.
 - Tidak ada audio. Tambahkan musik dengan `<Audio src={staticFile("musik.mp3")} />` di `FluxaVideo.tsx`.
+
+## Versi vertikal 9:16 (Reels / TikTok / Shorts)
+
+Tema galaksi (seperti os.fluxa.co.id), 13 slide dengan transisi cepat 0,3 detik, 1080×1920, ±50 detik.
+
+```bash
+npx remotion render FluxaOS-Vertical-EN out/fluxa-os-nova-vertical-en.mp4 --codec=h264 --crf=18
+npx remotion render FluxaOS-Vertical-ID out/fluxa-os-nova-vertical-id.mp4 --codec=h264 --crf=18
+```
+
+Kode di `src/vertical/` (galaksi 3D `Galaxy.tsx`, slide `slidesA/B/C.tsx`, teks `copyV.ts`) dan `src/FluxaVertical.tsx`
+(daftar slide + durasi + transisi). Angka audit dan jaringan adalah contoh dan diberi label di layar.

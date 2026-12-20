@@ -8,6 +8,7 @@ import { Outro } from "./scenes/Outro";
 import { Positioning } from "./scenes/Positioning";
 import { TerminalScene } from "./scenes/TerminalScene";
 import { FPS, HEIGHT, WIDTH } from "./theme";
+import { FluxaVertical, V_TOTAL } from "./FluxaVertical";
 
 const common = { width: WIDTH, height: HEIGHT, fps: FPS } as const;
 
@@ -17,6 +18,10 @@ export const RemotionRoot: React.FC = () => {
       {/* Video utama dua bahasa */}
       <Composition id="FluxaOS-EN" component={FluxaVideo} durationInFrames={TOTAL_FRAMES} defaultProps={{ lang: "en" as const }} {...common} />
       <Composition id="FluxaOS-ID" component={FluxaVideo} durationInFrames={TOTAL_FRAMES} defaultProps={{ lang: "id" as const }} {...common} />
+
+      {/* Versi vertikal 9:16 (Reels/TikTok/Shorts), tema galaksi */}
+      <Composition id="FluxaOS-Vertical-EN" component={FluxaVertical} durationInFrames={V_TOTAL} defaultProps={{ lang: "en" as const }} width={1080} height={1920} fps={FPS} />
+      <Composition id="FluxaOS-Vertical-ID" component={FluxaVertical} durationInFrames={V_TOTAL} defaultProps={{ lang: "id" as const }} width={1080} height={1920} fps={FPS} />
 
       {/* Tiap adegan bisa dipratinjau dan diedit sendiri di Studio */}
       <Folder name="Scenes">

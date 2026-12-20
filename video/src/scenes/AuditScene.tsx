@@ -13,7 +13,7 @@ const SWEEP = 270; // derajat
 const SCORE = 82;
 const LIT = Math.round((SCORE / 100) * SEGMENTS);
 
-const Gauge: React.FC<{ lit: number }> = ({ lit }) => {
+export const Gauge: React.FC<{ lit: number }> = ({ lit }) => {
   const frame = useCurrentFrame();
   const colors = useMemo(() => {
     const a = new THREE.Color(C.cyan);
