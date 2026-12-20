@@ -388,6 +388,8 @@ NO_COLOR=1 PYTHONPATH=cli python3 cli/bin/nova info
 
 ## Status dan roadmap
 
+Analisis lengkap, prioritas, dan keputusan terbuka ada di **[docs/ROADMAP.md](docs/ROADMAP.md)**.
+
 **Status: alpha.** CLI, installer (alur dan logika), dan tes unit sudah berjalan (`make test`).
 **Belum terbukti:** build ISO penuh dan boot-nya, serta installer pada disk nyata atau VM. Saat ini
 installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada mesin berisi data penting.
