@@ -29,17 +29,17 @@ def esc(t):
 def banner():
     w, h = 900, 220
     logo = [
-        r" _   _  _____     __  _     ",
-        r"| \ | |/ _ \ \   / / / \    ",
-        r"|  \| | | | \ \ / / / _ \   ",
-        r"| |\  | |_| |\ V / / ___ \  ",
-        r"|_| \_|\___/  \_/ /_/   \_\ ",
+        r" _____  _      _   _ __  __    _    ",
+        r"|  ___|| |    | | | |\ \/ /   / \   ",
+        r"| |_   | |    | | | | \  /   / _ \  ",
+        r"|  _|  | |___ | |_| | /  \  / ___ \ ",
+        r"|_|    |_____| \___/ /_/\_\/_/   \_\ ",
     ]
     rows = []
     for i, line in enumerate(logo):
         rows.append(f'<text x="60" y="{58 + i * 22}" font-family="{FONT}" font-size="20" fill="url(#g)" '
                     f'xml:space="preserve">{esc(line)}</text>')
-    tag = "Linux CLI untuk server DevOps, networking & programmer"
+    tag = "Linux CLI untuk server DevOps, networking & programmer  ·  codename Nova"
     n = len(tag)
     steps = ";".join(f"{i * 9.6:.1f}" for i in range(n + 1))
     cur = ";".join(f"{62 + i * 9.6 + 1:.1f}" for i in range(n + 1))
@@ -50,7 +50,7 @@ def banner():
         f'begin="{b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0" '
         f'dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>'
         for col, d, b in ((C["cyan"], 3.2, 0), (C["magenta"], 3.2, 1.0), (C["green"], 3.2, 2.1)))
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Nova - Linux CLI by Fluxa Tritama Indonesia">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Fluxa OS Nova - Linux CLI by Fluxa Tritama Indonesia">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox" spreadMethod="reflect">
       <stop offset="0" stop-color="{C["cyan"]}"/><stop offset="0.5" stop-color="{C["magenta"]}"/><stop offset="1" stop-color="{C["cyan"]}"/>
@@ -75,7 +75,7 @@ def banner():
 
 def demo():
     # (segmen[(teks, warna)], tipe, jeda_setelah)  tipe: 'cmd' diketik, 'out' muncul
-    p = [("nova", C["cyan"]), ("@", C["gray"]), ("nova", C["magenta"]), (" ~ ", C["yellow"]), ("❯ ", C["green"])]
+    p = [("eddy", C["cyan"]), ("@", C["gray"]), ("fluxa", C["magenta"]), (" ~ ", C["yellow"]), ("❯ ", C["green"])]
     ok = [(" OK ", C["green"])]
     lines = [
         ("cmd", p, "nova doctor", 0.9),
@@ -132,11 +132,11 @@ def demo():
                 f'begin="loop.begin+{t0:.2f}s" dur="{cycle - t0:.2f}s"/></rect></clipPath>'
                 f'<g clip-path="url(#{cid})"><text x="{left}" y="{y}" font-family="{FONT}" font-size="14" xml:space="preserve">'
                 f'{tspans}<tspan fill="{C["fg"]}">{esc(cmd)}</tspan></text></g>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Demo terminal Nova: nova doctor, nova net check, nova net ports">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Demo terminal Fluxa OS: nova doctor, nova net check, nova net ports">
   <rect width="{w}" height="{h}" rx="12" fill="{C["bg"]}"/>
   <path d="M0 12a12 12 0 0 1 12-12h{w - 24}a12 12 0 0 1 12 12v24H0z" fill="{C["bar"]}"/>
   <circle cx="22" cy="18" r="6" fill="#ff5f56"/><circle cx="42" cy="18" r="6" fill="#ffbd2e"/><circle cx="62" cy="18" r="6" fill="#27c93f"/>
-  <text x="{w / 2}" y="23" text-anchor="middle" font-family="{FONT}" font-size="12" fill="{C["gray"]}">nova@nova: ~</text>
+  <text x="{w / 2}" y="23" text-anchor="middle" font-family="{FONT}" font-size="12" fill="{C["gray"]}">eddy@fluxa: ~</text>
   <rect width="0" height="0"><animate id="loop" attributeName="x" from="0" to="0" begin="0s;loop.end+0.5s" dur="{cycle}s"/></rect>
   {"".join(out)}
 </svg>
@@ -168,23 +168,23 @@ def installer():
         rows.append(f'<text x="48" y="{y}" font-family="{FONT}" font-size="14" fill="{C["green"]}" opacity="0">{esc("● " + label)}'
                     f'<set attributeName="opacity" to="1" begin="loop.begin+{t0 + 1.6 if i < 2 else t0 + (5.8 if i == 2 else 1.6)}s" dur="{cyc - t0}s"/></text>')
     bar_w = 560
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Installer Nova">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Installer Fluxa OS">
   <defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="{C["cyan"]}"/><stop offset="1" stop-color="{C["magenta"]}"/></linearGradient></defs>
   <rect width="{w}" height="{h}" rx="12" fill="{C["bg"]}"/>
   <rect x="0" y="0" width="{w}" height="36" rx="12" fill="{C["bar"]}"/><rect x="0" y="20" width="{w}" height="16" fill="{C["bar"]}"/>
   <circle cx="22" cy="18" r="6" fill="#ff5f56"/><circle cx="42" cy="18" r="6" fill="#ffbd2e"/><circle cx="62" cy="18" r="6" fill="#27c93f"/>
   <text x="{w / 2}" y="23" text-anchor="middle" font-family="{FONT}" font-size="12" fill="{C["gray"]}">nova-install</text>
   <rect width="0" height="0"><animate id="loop" attributeName="x" from="0" to="0" begin="0s;loop.end+0.8s" dur="{cyc}s"/></rect>
-  <text x="48" y="74" font-family="{FONT}" font-size="22" font-weight="bold" fill="url(#bar)">NOVA</text>
-  <text x="120" y="74" font-family="{FONT}" font-size="13" fill="{C["magenta"]}">by Fluxa Tritama Indonesia</text>
-  <text x="48" y="104" font-family="{FONT}" font-size="14" fill="{C["fg"]}">Memasang Nova - jangan matikan komputer.</text>
-  <text x="48" y="128" font-family="{FONT}" font-size="12" fill="{C["gray"]}">disk /dev/vda  ·  profil DevOps  ·  host novabox</text>
+  <text x="48" y="74" font-family="{FONT}" font-size="22" font-weight="bold" fill="url(#bar)">FLUXA OS</text>
+  <text x="190" y="74" font-family="{FONT}" font-size="13" fill="{C["magenta"]}">by Fluxa Tritama Indonesia</text>
+  <text x="48" y="104" font-family="{FONT}" font-size="14" fill="{C["fg"]}">Memasang Fluxa OS - jangan matikan komputer.</text>
+  <text x="48" y="128" font-family="{FONT}" font-size="12" fill="{C["gray"]}">disk /dev/vda  ·  profil DevOps  ·  host fluxa01</text>
   <rect x="48" y="{168 + 5 * 26 + 6}" width="{bar_w}" height="14" rx="7" fill="#21262d"/>
   <rect x="48" y="{168 + 5 * 26 + 6}" width="0" height="14" rx="7" fill="url(#bar)">
     <animate attributeName="width" values="0;0;{bar_w * .08:.0f};{bar_w * .15:.0f};{bar_w * .72:.0f};{bar_w * .88:.0f};{bar_w * .97:.0f};{bar_w}" keyTimes="0;0.05;0.14;0.22;0.58;0.7;0.82;0.9" begin="loop.begin" dur="{cyc}s" fill="freeze"/>
   </rect>
   {"".join(rows)}
-  <text x="48" y="{h - 22}" font-family="{FONT}" font-size="14" font-weight="bold" fill="{C["green"]}" opacity="0">Nova berhasil dipasang. Selamat datang di Nova!<set attributeName="opacity" to="1" begin="loop.begin+13.2s" dur="2.8s"/></text>
+  <text x="48" y="{h - 22}" font-family="{FONT}" font-size="14" font-weight="bold" fill="{C["green"]}" opacity="0">Fluxa OS berhasil dipasang. Selamat datang!<set attributeName="opacity" to="1" begin="loop.begin+13.2s" dur="2.8s"/></text>
 </svg>
 '''
 

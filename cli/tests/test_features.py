@@ -105,7 +105,7 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(installer.part_path("/dev/nvme0n1"), "/dev/nvme0n1p1")
         self.assertIn("UUID=abc", installer.fstab("abc"))
         self.assertIn("dhcp4: true", installer.netplan_yaml())
-        self.assertIn('GRUB_DISTRIBUTOR="Nova"', installer.grub_default())
+        self.assertIn('GRUB_DISTRIBUTOR=\"Fluxa OS\"', installer.grub_default())
 
     def test_full_dry_run_flow(self):
         answers = iter([

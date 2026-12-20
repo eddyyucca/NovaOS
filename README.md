@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Nova - Linux CLI by Fluxa Tritama Indonesia" width="900">
+  <img src="assets/banner.svg" alt="Fluxa OS Nova - Linux CLI by Fluxa Tritama Indonesia" width="900">
 </p>
 
 <p align="center">
@@ -12,13 +12,13 @@
 </p>
 
 <p align="center">
-  <b>Nova</b> adalah distro Linux <b>CLI-only</b> yang ringan dan berwarna,<br>
+  <b>Fluxa OS</b> (codename <b>Nova</b>) adalah distro Linux <b>CLI-only</b> yang ringan dan berwarna,<br>
   dibuat untuk <b>server DevOps</b>, <b>engineer jaringan</b>, dan <b>programmer</b>.<br>
   Karya orisinal <a href="https://fluxa.co.id"><b>Fluxa Tritama Indonesia</b></a>.
 </p>
 
 <p align="center">
-  <a href="https://os.fluxa.co.id"><b>⬇ Unduh Nova: os.fluxa.co.id</b></a>
+  <a href="https://os.fluxa.co.id"><b>⬇ Unduh Fluxa OS: os.fluxa.co.id</b></a>
   &nbsp;·&nbsp;
   <a href="https://fluxa.co.id">Situs resmi: fluxa.co.id</a>
 </p>
@@ -28,12 +28,15 @@
 ## Demo
 
 <p align="center">
-  <img src="assets/demo.svg" alt="Demo terminal Nova" width="760">
+  <img src="assets/demo.svg" alt="Demo terminal Fluxa OS" width="760">
 </p>
 
 > Animasi di atas dibuat dari SVG (tanpa GIF, tanpa JavaScript) oleh [`tools/gen_assets.py`](tools/gen_assets.py).
 
 ## Unduh dan instal
+
+> **Fluxa OS** adalah nama produk; **Nova** adalah codename rilis 1.x. Perintah di terminal tetap `nova`
+> (mis. `nova doctor`, `nova audit`).
 
 | | |
 |---|---|
@@ -41,7 +44,7 @@
 | Situs resmi Fluxa Tritama Indonesia | https://fluxa.co.id |
 | Rilis di GitHub | https://github.com/eddyyucca/NovaOS/releases |
 
-1. Unduh ISO dan verifikasi: `sha256sum -c nova-<versi>-amd64.iso.sha256`
+1. Unduh ISO dan verifikasi: `sha256sum -c fluxa-os-<versi>-amd64.iso.sha256`
 2. Tulis ke USB (`dd`, Rufus, balenaEtcher) atau pasang di VM (QEMU, VirtualBox, UTM).
 3. Boot dalam mode **BIOS/legacy** (UEFI belum didukung di v0.1).
 4. Sistem live langsung menyapa dan menawarkan instalasi. Jawab `Y`, atau jalankan kapan saja:
@@ -51,10 +54,10 @@ sudo nova-install
 ```
 
 <p align="center">
-  <img src="assets/installer.svg" alt="Installer Nova" width="760">
+  <img src="assets/installer.svg" alt="Installer Fluxa OS" width="760">
 </p>
 
-**Installer Nova** (TUI berwarna, bahasa Indonesia, hanya ±7 langkah):
+**Installer Fluxa OS** (TUI berwarna, bahasa Indonesia, hanya ±7 langkah):
 
 | Langkah | Isi |
 |---|---|
@@ -74,11 +77,11 @@ jaringan DHCP (netplan), lalu memasang GRUB. Uji tanpa risiko dengan `nova-insta
 > **Perhatian:** installer menghapus seluruh isi disk yang dipilih dan belum pernah diuji pada
 > mesin nyata. Cobalah di VM dulu. Status lengkapnya ada di [Status dan roadmap](#status-dan-roadmap).
 
-## Yang membuat Nova berbeda
+## Yang membuat Fluxa OS berbeda
 
-Nova bukan Ubuntu yang ditambah paket. Nova adalah distro CLI dengan alat dan perilaku bawaan sendiri:
+Fluxa OS bukan Ubuntu yang ditambah paket. Fluxa OS adalah distro CLI dengan alat dan perilaku bawaan sendiri:
 
-| | Nova | Ubuntu Server standar |
+| | Fluxa OS | Ubuntu Server standar |
 |---|---|---|
 | Fokus | Server DevOps, jaringan, programmer | Serba guna |
 | `snap` | Tidak ada | Terpasang |
@@ -115,8 +118,8 @@ TIME_WAIT, SYN_RECV). Membaca `/proc` langsung, tanpa dependensi dan hampir tanp
 ## Daftar isi
 
 - [Unduh dan instal](#unduh-dan-instal)
-- [Yang membuat Nova berbeda](#yang-membuat-nova-berbeda)
-- [Kenapa Nova](#kenapa-nova)
+- [Yang membuat Fluxa OS berbeda](#yang-membuat-fluxa-os-berbeda)
+- [Kenapa Fluxa OS](#kenapa-fluxa-os)
 - [Fitur utama](#fitur-utama)
 - [Tampilan berwarna](#tampilan-berwarna)
 - [Ringan: apa yang dibuang dan dipasang](#ringan-apa-yang-dibuang-dan-dipasang)
@@ -131,12 +134,12 @@ TIME_WAIT, SYN_RECV). Membaca `/proc` langsung, tanpa dependensi dan hampir tanp
 - [Status dan roadmap](#status-dan-roadmap)
 - [Hak cipta](#hak-cipta)
 
-## Kenapa Nova
+## Kenapa Fluxa OS
 
 Server dan mesin kerja engineer jarang butuh desktop. Yang dibutuhkan: shell yang enak dibaca,
 toolchain yang siap pakai, dan alat diagnostik jaringan di tempat yang tepat saat insiden terjadi.
 
-| Masalah umum | Jawaban Nova |
+| Masalah umum | Jawaban Fluxa OS |
 |---|---|
 | Setelah install server, harus memasang 30 tool satu per satu | Toolchain dev, DevOps, dan jaringan sudah ada |
 | Terminal polos, sulit membedakan error dari output biasa | Prompt, `ls`, `grep`, `man`, `ip`, `diff`, dan tmux semuanya berwarna |
@@ -156,7 +159,7 @@ toolchain yang siap pakai, dan alat diagnostik jaringan di tempat yang tepat saa
 
 ## Tampilan berwarna
 
-Palet Nova mengikuti brand Fluxa: cyan (`#06C4F9`) dan ungu (`#8F7BFF`) di atas biru gelap (`#03040B`),
+Palet Fluxa OS mengikuti brand Fluxa: cyan (`#06C4F9`) dan ungu (`#8F7BFF`) di atas biru gelap (`#03040B`),
 hijau untuk sukses, kuning untuk peringatan, dan merah untuk gagal.
 
 | Komponen | Warna |
@@ -238,7 +241,7 @@ Gunakan `nmap`, `arp-scan`, dan `tcpdump` hanya pada jaringan yang Anda miliki a
 ```text
 nova                       logo + bantuan
 nova banner [--static]     logo gradasi (animasi reveal)
-nova version               versi Nova
+nova version               versi Fluxa OS
 nova info [--json]         ringkasan sistem (kernel, arch, CPU, disk)
 nova doctor [--json] [--strict]
                            cek toolchain dev/devops/jaringan
@@ -302,7 +305,7 @@ zram: `zstd`, 40% dari RAM (`/etc/default/zramswap`). Modul `tcp_bbr` dimuat saa
   tidak tepercaya saat menjalankan sesi live.
 - `ufw`, `fail2ban`, dan `openssh-server` terpasang dan diaktifkan.
   Installer dapat mengaktifkan `ufw` dengan SSH diizinkan. Cek kapan saja dengan `nova audit`.
-- Nova tidak mengirim telemetri apa pun.
+- Fluxa OS tidak mengirim telemetri apa pun.
 
 ## Build ISO
 
@@ -312,7 +315,7 @@ Butuh Docker. Build dilakukan di dalam container Ubuntu 24.04 memakai `live-buil
 git clone https://github.com/eddyyucca/NovaOS.git
 cd NovaOS
 make test      # tes CLI
-make iso       # hasil: out/nova-<versi>-amd64.iso (+ .sha256)
+make iso       # hasil: out/fluxa-os-<versi>-amd64.iso (+ .sha256)
 ```
 
 - Di Mac Apple Silicon, build berjalan lewat emulasi amd64 dan **lambat** (bisa lebih dari 1 jam).
@@ -323,7 +326,7 @@ make iso       # hasil: out/nova-<versi>-amd64.iso (+ .sha256)
 Verifikasi hasil unduhan:
 
 ```bash
-sha256sum -c nova-<versi>-amd64.iso.sha256
+sha256sum -c fluxa-os-<versi>-amd64.iso.sha256
 ```
 
 ## Rilis lewat GitHub Actions
@@ -350,7 +353,7 @@ NovaOS/
 │   ├── bin/nova             entrypoint
 │   ├── nova/cli.py          perintah (doctor, info, net, update, banner)
 │   ├── nova/ui.py, tui.py   warna, gradasi, spinner, komponen TUI
-│   ├── nova/installer.py    installer Nova (nova-install)
+│   ├── nova/installer.py    installer Fluxa OS (nova-install)
 │   ├── nova/audit.py        nova audit
 │   ├── nova/netwatch.py     nova net watch
 │   └── tests/               unit test
@@ -411,13 +414,13 @@ installer hanya diuji lewat `--dry-run` dan unit test; jangan memakainya pada me
   <a href="https://fluxa.co.id"><img src="assets/fluxa-badge.svg" alt="Dibuat oleh Fluxa Tritama Indonesia" width="360"></a>
 </p>
 
-© 2026 **Fluxa Tritama Indonesia** ([fluxa.co.id](https://fluxa.co.id)). Nova, termasuk perintah `nova`,
+© 2026 **Fluxa Tritama Indonesia** ([fluxa.co.id](https://fluxa.co.id)). Fluxa OS (codename Nova), termasuk perintah `nova`,
 konfigurasi, tampilan, dan animasinya, adalah karya orisinal Fluxa.
 
-Kode, konfigurasi, dan dokumentasi Nova dirilis **gratis** di bawah [Lisensi MIT](LICENSE):
+Kode, konfigurasi, dan dokumentasi Fluxa OS dirilis **gratis** di bawah [Lisensi MIT](LICENSE):
 bebas dipakai, diubah, dan didistribusikan (termasuk komersial) selama pemberitahuan hak cipta disertakan.
 
-Nova dibangun di atas Ubuntu 24.04 LTS. Paket-paket Ubuntu dan perangkat lunak pihak ketiga
+Fluxa OS dibangun di atas Ubuntu 24.04 LTS. Paket-paket Ubuntu dan perangkat lunak pihak ketiga
 yang disertakan tetap berada di bawah lisensi masing-masing (lihat `/usr/share/doc/<paket>/copyright`
-di dalam sistem). "Ubuntu" adalah merek dagang Canonical Ltd.; Nova adalah proyek independen dan
+di dalam sistem). "Ubuntu" adalah merek dagang Canonical Ltd.; Fluxa OS adalah proyek independen dan
 tidak berafiliasi dengan atau didukung oleh Canonical.

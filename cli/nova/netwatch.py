@@ -73,7 +73,7 @@ def watch(interval=1.0, once=False, proc="/proc", out=sys.stdout):
             now = parse_net_dev(_read(f"{proc}/net/dev"))
             t = time.monotonic()
             dt = max(t - t_prev, 1e-6)
-            lines = [ui.gradient("  NOVA NET WATCH") + ui.paint("   Ctrl-C untuk keluar", "gray"), ""]
+            lines = [ui.gradient("  FLUXA OS · NET WATCH") + ui.paint("   Ctrl-C untuk keluar", "gray"), ""]
             for iface, (rx, tx) in now.items():
                 p = prev.get(iface, (rx, tx))
                 rxr, txr = max(rx - p[0], 0) / dt, max(tx - p[1], 0) / dt

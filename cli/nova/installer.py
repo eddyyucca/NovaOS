@@ -1,4 +1,4 @@
-"""Installer Nova (TUI). Dijalankan dari sesi live: `sudo nova-install`.
+"""Installer Fluxa OS (TUI). Dijalankan dari sesi live: `sudo nova-install`.
 
 Alur: pilih disk -> hostname -> akun -> zona waktu -> profil -> konfirmasi -> instal.
 Menyalin sistem dari squashfs live (/rofs) ke disk, lalu memasang GRUB (BIOS).
@@ -107,21 +107,21 @@ def parse_lsblk(text):
 def netplan_yaml():
     return (
         "network:\n  version: 2\n  renderer: networkd\n  ethernets:\n"
-        "    nova-en:\n      match: {name: \"en*\"}\n      dhcp4: true\n      optional: true\n"
-        "    nova-eth:\n      match: {name: \"eth*\"}\n      dhcp4: true\n      optional: true\n"
+        "    fluxa-en:\n      match: {name: \"en*\"}\n      dhcp4: true\n      optional: true\n"
+        "    fluxa-eth:\n      match: {name: \"eth*\"}\n      dhcp4: true\n      optional: true\n"
     )
 
 
 def grub_default():
     return (
-        'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Nova"\n'
+        'GRUB_DEFAULT=0\nGRUB_TIMEOUT=3\nGRUB_DISTRIBUTOR="Fluxa OS"\n'
         'GRUB_CMDLINE_LINUX_DEFAULT="quiet"\nGRUB_CMDLINE_LINUX=""\n'
         'GRUB_COLOR_NORMAL="light-cyan/black"\nGRUB_COLOR_HIGHLIGHT="black/light-magenta"\n'
     )
 
 
 def fstab(uuid):
-    return (f"# /etc/fstab - dibuat oleh installer Nova. Swap memakai zram (tanpa partisi swap).\n"
+    return (f"# /etc/fstab - dibuat oleh installer Fluxa OS. Swap memakai zram (tanpa partisi swap).\n"
             f"UUID={uuid}  /  ext4  errors=remount-ro,noatime  0  1\n")
 
 
@@ -178,9 +178,9 @@ def preflight(dry_run, force):
         if os.geteuid() != 0:
             problems.append("Harus dijalankan sebagai root: sudo nova-install")
         if not is_live() and not force:
-            problems.append("Bukan sesi live Nova. Installer hanya untuk media ISO (gunakan --force bila yakin).")
+            problems.append("Bukan sesi live Fluxa OS. Installer hanya untuk media ISO (gunakan --force bila yakin).")
         if os.path.isdir("/sys/firmware/efi"):
-            problems.append("Mode UEFI terdeteksi. ISO Nova v0.1 hanya mendukung boot BIOS/legacy; "
+            problems.append("Mode UEFI terdeteksi. ISO Fluxa OS v0.1 hanya mendukung boot BIOS/legacy; "
                             "aktifkan mode BIOS/CSM di VM atau firmware. UEFI ada di roadmap.")
         if live_source() is None:
             problems.append("Sumber sistem live (/rofs) tidak ditemukan.")
@@ -206,9 +206,9 @@ def screen_welcome():
     print("\n".join(ui.gradient(l) for l in ui.LOGO))
     print()
     lines = [
-        ui.paint("Selamat datang di Nova", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
+        ui.paint("Selamat datang di Fluxa OS", "bold", "cyan") + ui.paint("  “Nova”", "magenta") + ui.paint(f"  -  by {VENDOR}", "magenta"),
         "",
-        ui.paint("Apa yang membuat Nova berbeda:", "bold"),
+        ui.paint("Apa yang membuat Fluxa OS berbeda:", "bold"),
         f" {ui.paint('◆', 'magenta')} CLI murni & ringan: tanpa snap, zram + earlyoom, boot cepat",
         f" {ui.paint('◆', 'magenta')} Toolkit DevOps, jaringan & programmer sudah terpasang",
         f" {ui.paint('◆', 'magenta')} {ui.paint('nova audit', 'cyan')}      skor keamanan server 0-100 + saran perbaikan",
@@ -217,7 +217,7 @@ def screen_welcome():
         "",
         ui.paint(f"Resmi: {SITE}    Unduh: {DOWNLOAD}", "gray"),
     ]
-    print(tui.box(lines, "NOVA", "magenta"))
+    print(tui.box(lines, "FLUXA OS", "magenta"))
     print()
     print(ui.paint("  Instalasi ini memakai seluruh disk yang Anda pilih. Hanya perlu ±2 menit.", "gray"))
     input(ui.paint("\n  Tekan ENTER untuk mulai ", "yellow"))
@@ -242,7 +242,7 @@ def screen_disk(disks):
 
 def screen_identity():
     tui.header(__version__, 2, TOTAL_STEPS, "Nama komputer")
-    return tui.ask("Hostname", "nova", validate_hostname)
+    return tui.ask("Hostname", "fluxa", validate_hostname)
 
 
 def screen_account():
@@ -319,11 +319,11 @@ def install(cfg, runner, target="/target"):
         time.sleep(0 if runner.dry_run else 1)
 
         prog.update(8, "Membuat filesystem")
-        runner.run(["mkfs.ext4", "-F", "-q", "-L", "nova-root", part])
+        runner.run(["mkfs.ext4", "-F", "-q", "-L", "fluxa-root", part])
         os.makedirs(target, exist_ok=True) if not runner.dry_run else None
         mount(part, tgt=target)
 
-        prog.update(10, "Menyalin sistem Nova")
+        prog.update(10, "Menyalin sistem Fluxa OS")
         src = live_source() or "/rofs"
         copy_system(runner, src.rstrip("/") + "/", target + "/", prog)
 
@@ -359,7 +359,7 @@ def copy_system(runner, src, dst, prog):
         buf = (buf + chunk)[-200:]
         m = re.findall(rb"(\d+)%", buf)
         if m:
-            prog.update(10 + int(m[-1]) * 0.68, "Menyalin sistem Nova")
+            prog.update(10 + int(m[-1]) * 0.68, "Menyalin sistem Fluxa OS")
     err = p.stderr.read().decode(errors="replace")
     if p.wait() != 0:
         raise InstallError("Penyalinan sistem gagal:\n" + err[-600:])
@@ -375,7 +375,7 @@ def configure(cfg, runner, t):
     runner.write(f"{t}/etc/hostname", cfg["hostname"] + "\n")
     runner.write(f"{t}/etc/hosts", hosts(cfg["hostname"]))
     runner.write(f"{t}/etc/default/grub", grub_default())
-    runner.write(f"{t}/etc/netplan/01-nova.yaml", netplan_yaml(), 0o600)
+    runner.write(f"{t}/etc/netplan/01-fluxa.yaml", netplan_yaml(), 0o600)
     runner.write(f"{t}/etc/timezone", cfg["tz"] + "\n")
     runner.write(f"{t}/etc/nova/profile", cfg["profile"] + "\n")
     runner.write(f"{t}/etc/nova/installed", f"{__version__} {time.strftime('%Y-%m-%d')}\n")
@@ -408,7 +408,7 @@ def screen_done(cfg):
     tui.header(__version__)
     print("\n".join(ui.gradient(l) for l in ui.LOGO))
     print()
-    tui.typewrite(ui.paint("  Nova berhasil dipasang. Selamat datang di Nova!", "bold", "green"))
+    tui.typewrite(ui.paint("  Fluxa OS berhasil dipasang. Selamat datang!", "bold", "green"))
     print(tui.box([
         f"{ui.paint('Login', 'gray')}      {cfg['user']}@{cfg['hostname']}",
         f"{ui.paint('Mulai', 'gray')}      nova doctor  |  nova audit  |  nova net watch",
@@ -419,7 +419,7 @@ def screen_done(cfg):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="nova-install", description="Installer Nova")
+    ap = argparse.ArgumentParser(prog="nova-install", description="Installer Fluxa OS")
     ap.add_argument("--dry-run", action="store_true", help="hanya cetak perintah, tidak menyentuh disk")
     ap.add_argument("--force", action="store_true", help="lewati pemeriksaan sesi live")
     ap.add_argument("--target", default="/target")
@@ -445,7 +445,7 @@ def main(argv=None):
             print(ui.paint("\n  Dibatalkan. Tidak ada perubahan pada disk.", "yellow"))
             return 0
         tui.header(__version__)
-        print(ui.paint("  Memasang Nova - jangan matikan komputer.\n", "bold", "cyan"))
+        print(ui.paint("  Memasang Fluxa OS - jangan matikan komputer.\n", "bold", "cyan"))
         install(cfg, runner, args.target)
         screen_done(cfg)
         if not args.dry_run and tui.confirm("\n  Reboot sekarang?", True):

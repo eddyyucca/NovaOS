@@ -1,4 +1,4 @@
-"""Komponen TUI Nova (kotak, langkah, pilihan, progress). Tanpa dependensi."""
+"""Komponen TUI Fluxa OS (kotak, langkah, pilihan, progress). Tanpa dependensi."""
 import getpass
 import re
 import shutil
@@ -43,7 +43,7 @@ def box(lines, title="", color="cyan"):
 def header(version, step=None, total=None, title=""):
     clear()
     from . import VENDOR
-    print(ui.gradient("  NOVA") + ui.paint(f"  {version}", "gray") +
+    print(ui.gradient("  FLUXA OS") + ui.paint(f"  {version}", "gray") +
           ui.paint(f"   by {VENDOR}", "magenta"))
     if step:
         dots = " ".join(ui.paint("●", "cyan") if i <= step else ui.paint("○", "gray")

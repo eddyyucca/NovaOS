@@ -1,4 +1,4 @@
-"""nova audit - skor keamanan server (0-100) dengan saran perbaikan.
+"""nova audit (Fluxa OS) - skor keamanan server (0-100) dengan saran perbaikan.
 
 Semua pemeriksaan membaca berkas lewat `root` sehingga mudah diuji dan aman:
 perintah ini hanya MEMBACA, tidak mengubah sistem apa pun.

@@ -1,4 +1,4 @@
-"""Tampilan terminal Nova: warna ANSI, gradasi, banner, dan spinner.
+"""Tampilan terminal Fluxa OS: warna ANSI, gradasi, banner, dan spinner.
 
 Menghormati NO_COLOR, FORCE_COLOR, dan otomatis mati bila output bukan TTY
 (aman untuk pipe, CI, dan skrip). Tanpa dependensi eksternal.
@@ -17,11 +17,11 @@ STYLES = {
 }
 
 LOGO = [
-    r" _   _  _____     __  _     ",
-    r"| \ | |/ _ \ \   / / / \    ",
-    r"|  \| | | | \ \ / / / _ \   ",
-    r"| |\  | |_| |\ V / / ___ \  ",
-    r"|_| \_|\___/  \_/ /_/   \_\ ",
+    r" _____  _      _   _ __  __    _    ",
+    r"|  ___|| |    | | | |\ \/ /   / \   ",
+    r"| |_   | |    | | | | \  /   / _ \  ",
+    r"|  _|  | |___ | |_| | /  \  / ___ \ ",
+    r"|_|    |_____| \___/ /_/\_\/_/   \_\ ",
 ]
 GRADIENT = ((6, 196, 249), (143, 123, 255))  # cyan -> ungu (brand Fluxa)
 
@@ -60,7 +60,7 @@ def badge(ok):
 def banner(version, vendor, site, download="https://os.fluxa.co.id"):
     lines = [gradient(line) for line in LOGO]
     lines.append("")
-    lines.append(paint(f"  Nova {version}", "bold", "cyan") + paint("  |  ", "gray")
+    lines.append(paint(f"  Fluxa OS {version}", "bold", "cyan") + paint(" “Nova”", "magenta") + paint("  |  ", "gray")
                  + paint(f"by {vendor}", "magenta") + paint("  |  ", "gray") + paint(site, "blue"))
     lines.append(paint("  OS CLI ringan untuk server DevOps, networking & programmer", "gray"))
     lines.append(paint("  Unduh: ", "gray") + paint(download, "blue"))

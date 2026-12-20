@@ -4,7 +4,7 @@ set -e
 # --- Branding ---
 chmod +x /etc/update-motd.d/00-nova
 chmod -x /etc/update-motd.d/10-help-text /etc/update-motd.d/50-motd-news 2>/dev/null || true
-echo nova > /etc/hostname
+echo fluxa > /etc/hostname
 
 # --- CLI nova ---
 ln -sf /opt/nova/bin/nova /usr/local/bin/nova
@@ -17,8 +17,8 @@ apt-get -y autoremove --purge
 systemctl disable --now motd-news.timer 2>/dev/null || true
 
 # --- Pengguna ---
-# Tidak ada akun bawaan di image. Sesi live memakai user "nova" yang dibuat casper saat boot
-# (lihat username=nova di build.sh); sistem terpasang memakai akun yang dibuat installer.
+# Tidak ada akun bawaan di image. Sesi live memakai user "fluxa" yang dibuat casper saat boot
+# (lihat username=fluxa di build.sh); sistem terpasang memakai akun yang dibuat installer.
 
 systemctl enable ssh docker chrony zramswap earlyoom ufw || true
 

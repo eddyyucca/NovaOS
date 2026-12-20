@@ -53,7 +53,7 @@ def tool_status():
 
 
 def cmd_version(args):
-    print(f"Nova {__version__} by {VENDOR} ({SITE})")
+    print(f"Fluxa OS {__version__} \"Nova\" by {VENDOR} ({SITE})")
     return 0
 
 
@@ -67,7 +67,7 @@ def cmd_welcome(args):
     except OSError:
         pass
     lines = [
-        ui.paint(f"Selamat datang di Nova {__version__}", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
+        ui.paint(f"Selamat datang di Fluxa OS {__version__} “Nova”", "bold", "cyan") + ui.paint(f"  -  by {VENDOR}", "magenta"),
         ui.paint(f"Profil: {prof}", "gray") if prof else "",
         "",
         f"{ui.paint('nova doctor', 'cyan')}       cek toolchain dev/DevOps/jaringan",
@@ -78,10 +78,10 @@ def cmd_welcome(args):
         "",
         ui.paint(f"Resmi: {SITE}    Unduh & dokumentasi: {DOWNLOAD}", "gray"),
     ]
-    print(tui.box([l for l in lines if l is not None], "NOVA", "magenta"))
+    print(tui.box([l for l in lines if l is not None], "FLUXA OS", "magenta"))
     if args.live:
         print()
-        if tui.confirm("  Pasang Nova ke disk sekarang?", True):
+        if tui.confirm("  Pasang Fluxa OS ke disk sekarang?", True):
             os.execvp("sudo", ["sudo", "nova-install"])
         print(ui.paint("  Mode live: ketik 'sudo nova-install' kapan saja untuk memasang.", "gray"))
     return 0
@@ -102,7 +102,7 @@ def cmd_audit(args):
         color = "green" if pct >= 75 else "yellow" if pct >= 50 else "red"
         n = 30
         filled = round(n * pct / 100)
-        print(ui.paint("\n  NOVA AUDIT", "bold", "cyan") + ui.paint("  - pemeriksaan keamanan (hanya membaca)\n", "gray"))
+        print(ui.paint("\n  FLUXA OS AUDIT", "bold", "cyan") + ui.paint("  - pemeriksaan keamanan (hanya membaca)\n", "gray"))
         print(f"  Skor  {ui.paint(f'{pct}/100', color, 'bold')}  nilai {ui.paint(grade, color, 'bold')}")
         print("  " + ui.paint("█" * filled, color) + ui.paint("░" * (n - filled), "gray") + "\n")
         icon = {"ok": ui.paint(" OK ", "bold", "green"), "warn": ui.paint("WARN", "bold", "yellow"),
@@ -251,12 +251,12 @@ def cmd_net_top(args):
 
 
 def build_parser():
-    p = argparse.ArgumentParser(prog="nova", description="Nova - OS CLI untuk programmer & DevOps")
+    p = argparse.ArgumentParser(prog="nova", description="Fluxa OS “Nova” - OS CLI untuk programmer & DevOps")
     sub = p.add_subparsers(dest="command", metavar="<perintah>")
 
-    sub.add_parser("version", help="tampilkan versi Nova").set_defaults(func=cmd_version)
+    sub.add_parser("version", help="tampilkan versi Fluxa OS").set_defaults(func=cmd_version)
 
-    b = sub.add_parser("banner", help="tampilkan logo Nova (animasi)")
+    b = sub.add_parser("banner", help="tampilkan logo Fluxa OS (animasi)")
     b.add_argument("--static", action="store_true", help="tanpa animasi")
     b.set_defaults(func=cmd_banner)
 
@@ -292,11 +292,11 @@ def build_parser():
     a.add_argument("--min", type=int, default=0, help="exit 1 bila skor di bawah nilai ini")
     a.set_defaults(func=cmd_audit)
 
-    w = sub.add_parser("welcome", help="layar sambutan Nova")
+    w = sub.add_parser("welcome", help="layar sambutan Fluxa OS")
     w.add_argument("--live", action="store_true", help="tawarkan instalasi (sesi live)")
     w.set_defaults(func=cmd_welcome)
 
-    i2 = sub.add_parser("install", help="pasang Nova ke disk (dari sesi live)")
+    i2 = sub.add_parser("install", help="pasang Fluxa OS ke disk (dari sesi live)")
     i2.add_argument("rest", nargs=argparse.REMAINDER)
     i2.set_defaults(func=cmd_install)
 

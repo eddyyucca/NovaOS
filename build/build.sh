@@ -21,13 +21,13 @@ lb config \
   --parent-mirror-binary http://archive.ubuntu.com/ubuntu/ \
   --mirror-bootstrap http://archive.ubuntu.com/ubuntu/ \
   --mirror-binary http://archive.ubuntu.com/ubuntu/ \
-  --iso-application "Nova" \
+  --iso-application "Fluxa OS" \
   --iso-publisher "Fluxa Tritama Indonesia; https://fluxa.co.id; download https://os.fluxa.co.id" \
-  --iso-volume "Nova-$VERSION" \
+  --iso-volume "FluxaOS-$VERSION" \
   --linux-flavours generic \
   --apt-indices false \
   --apt-recommends false \
-  --bootappend-live "boot=casper quiet username=nova hostname=nova-live" \
+  --bootappend-live "boot=casper quiet username=fluxa hostname=fluxa-live" \
   --memtest none
 
 # Salin konfigurasi Nova (daftar paket, hooks, file branding)
@@ -41,6 +41,6 @@ sed "s/@VERSION@/$VERSION/g" -i config/includes.chroot/etc/os-release \
 lb build 2>&1 | tee "$OUT/build.log"
 
 ISO=$(ls -1 live-image-*.iso | head -n1)
-mv "$ISO" "$OUT/nova-$VERSION-amd64.iso"
-( cd "$OUT" && sha256sum "nova-$VERSION-amd64.iso" > "nova-$VERSION-amd64.iso.sha256" )
-echo "Selesai: $OUT/nova-$VERSION-amd64.iso"
+mv "$ISO" "$OUT/fluxa-os-$VERSION-amd64.iso"
+( cd "$OUT" && sha256sum "fluxa-os-$VERSION-amd64.iso" > "fluxa-os-$VERSION-amd64.iso.sha256" )
+echo "Selesai: $OUT/fluxa-os-$VERSION-amd64.iso"
